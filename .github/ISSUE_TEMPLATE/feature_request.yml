@@ -1,0 +1,35 @@
+name: Feature request
+description: Propose a focused improvement to Vantage.
+title: "feature: "
+body:
+  - type: markdown
+    attributes:
+      value: "Describe the user problem first. Larger architectural changes should have a design discussion before implementation."
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem and user impact
+      description: Who has this problem, and what is difficult or impossible today?
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Desired outcome
+      description: What should the user be able to do, and how would success be measured?
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Proposed scope and constraints
+      description: Suggest a focused solution, dependencies, and any data, security, cost, or operational implications.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: List simpler alternatives or explain why none fit.
+    validations:
+      required: false

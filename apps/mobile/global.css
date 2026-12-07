@@ -1,0 +1,65 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 280 4% 15%;
+    --card: 0 0% 100%;
+    --card-foreground: 280 4% 15%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 280 4% 15%;
+    --primary: 193 82% 38%;
+    --primary-foreground: 0 0% 98%;
+    --secondary: 270 3% 96%;
+    --secondary-foreground: 280 4% 15%;
+    --muted: 325 3% 96%;
+    --muted-foreground: 322 8% 54%;
+    --accent: 325 3% 96%;
+    --accent-foreground: 280 4% 15%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 325 4% 92%;
+    --input: 325 4% 92%;
+    --ring: 193 82% 38%;
+    --success: 152 76% 40%;
+    --warning: 38 92% 50%;
+    --info: 199 89% 48%;
+    --priority-p0: 0 72% 51%;
+    --priority-p1: 38 92% 50%;
+    --priority-p2: 199 89% 48%;
+    --priority-p3: 215 20% 65%;
+    --priority-p4: 215 16% 47%;
+  }
+
+  .dark:root {
+    --background: 270 9% 7%;
+    --foreground: 0 0% 98%;
+    --card: 264 9% 11%;
+    --card-foreground: 0 0% 98%;
+    --popover: 264 9% 11%;
+    --popover-foreground: 0 0% 98%;
+    --primary: 194 65% 38%;
+    --primary-foreground: 0 0% 98%;
+    --secondary: 286 6% 16%;
+    --secondary-foreground: 0 0% 98%;
+    --muted: 320 8% 15%;
+    --muted-foreground: 323 6% 60%;
+    --accent: 320 8% 15%;
+    --accent-foreground: 0 0% 98%;
+    --destructive: 0 68% 62%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 0 0% 100% / 0.1;
+    --input: 0 0% 100% / 0.15;
+    --ring: 194 65% 38%;
+    --success: 152 69% 55%;
+    --warning: 43 96% 58%;
+    --info: 205 90% 60%;
+    --priority-p0: 0 68% 62%;
+    --priority-p1: 43 96% 58%;
+    --priority-p2: 205 90% 60%;
+    --priority-p3: 215 20% 65%;
+    --priority-p4: 215 16% 47%;
+  }
+}

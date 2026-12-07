@@ -1,0 +1,30 @@
+{
+  "name": "vantage",
+  "private": true,
+  "packageManager": "pnpm@12.6.0",
+  "scripts": {
+    "dev": "turbo run dev",
+    "dev:server": "turbo run dev --filter=@vantage/server",
+    "dev:web": "turbo run dev --filter=@vantage/web",
+    "dev:mobile": "turbo run dev --filter=@vantage/mobile",
+    "dev:mobile:ios": "turbo run ios --filter=@vantage/mobile",
+    "dev:mobile:android": "turbo run android --filter=@vantage/mobile",
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "test:rls": "pnpm --filter @vantage/db test:rls",
+    "db:generate": "pnpm --filter @vantage/db db:generate",
+    "db:migrate": "pnpm --filter @vantage/db migrate",
+    "db:studio": "pnpm --filter @vantage/db db:studio",
+    "lint": "biome check .",
+    "format": "biome format --write .",
+    "bench": "turbo run bench"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.5.15",
+    "@types/node": "^26.6.5",
+    "turbo": "^2.11.9",
+    "typescript": "^7.0.2",
+    "vitest": "^5.0.5"
+  }
+}

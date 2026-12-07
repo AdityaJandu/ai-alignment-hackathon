@@ -1,0 +1,168 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Cancel outdated pull-request runs, but let main runs finish.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+permissions:
+  contents: read
+
+env:
+  CI: true
+
+jobs:
+  quality:
+    name: Quality gates
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6.1.0
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v7.1.0
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+
+      - name: Restore Turborepo cache
+        uses: actions/cache@v5
+        with:
+          path: .turbo
+          key: ${{ runner.os }}-turbo-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}
+          restore-keys: |
+            ${{ runner.os }}-turbo-${{ hashFiles('pnpm-lock.yaml') }}-
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Check Drizzle migration metadata
+        run: pnpm --filter @vantage/db exec drizzle-kit check
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Test workspace
+        run: pnpm test
+
+      - name: Build production applications
+        run: pnpm build
+
+      - name: Run benchmarks
+        run: pnpm bench
+
+  postgres-integration:
+    name: PostgreSQL integration (RLS + correlations)
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+
+    # Fork PRs do not receive repository secrets. Keep non-database checks enabled for them.
+    if: >-
+      github.event_name != 'pull_request' ||
+      github.event.pull_request.head.repo.full_name == github.repository
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6.1.0
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v7.1.0
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # The Neon GitHub integration supplies NEON_API_KEY and NEON_PROJECT_ID.
+      # This project must be dedicated to CI; its primary branch must remain empty
+      # so each temporary branch exercises the full migration chain from scratch.
+      - name: Validate Neon GitHub integration
+        env:
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+          NEON_PROJECT_ID: ${{ vars.NEON_PROJECT_ID }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "$NEON_API_KEY" ]]; then
+            echo "::error::Missing NEON_API_KEY. Connect the Neon CI project to this GitHub repository."
+            exit 1
+          fi
+          if [[ -z "$NEON_PROJECT_ID" ]]; then
+            echo "::error::Missing NEON_PROJECT_ID. Connect the Neon CI project to this GitHub repository."
+            exit 1
+          fi
+
+      - name: Set temporary Neon branch expiration
+        id: branch-expiration
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "expires_at=$(date -u --date='+1 day' +'%Y-%m-%dT%H:%M:%SZ')" >> "$GITHUB_OUTPUT"
+
+      - name: Create isolated Neon branch
+        id: neon
+        uses: neondatabase/create-branch-action@v6
+        with:
+          project_id: ${{ vars.NEON_PROJECT_ID }}
+          api_key: ${{ secrets.NEON_API_KEY }}
+          branch_name: ci-${{ github.run_id }}-${{ github.run_attempt }}
+          database: neondb
+          role: neondb_owner
+          expires_at: ${{ steps.branch-expiration.outputs.expires_at }}
+
+      - name: Configure database URLs
+        env:
+          NEON_CI_DATABASE_URL: ${{ steps.neon.outputs.db_url }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "$NEON_CI_DATABASE_URL" ]]; then
+            echo "::error::Neon did not return a database connection URL."
+            exit 1
+          fi
+          {
+            printf 'DATABASE_URL=%s\n' "$NEON_CI_DATABASE_URL"
+            printf 'DIRECT_DATABASE_URL=%s\n' "$NEON_CI_DATABASE_URL"
+          } >> "$GITHUB_ENV"
+
+      - name: Apply migrations to the fresh CI database
+        run: pnpm --filter @vantage/db migrate
+
+      - name: Test PostgreSQL RLS isolation
+        run: pnpm test:rls
+
+      - name: Test live market correlations and Market Hub E2E
+        run: pnpm --filter @vantage/core test:correlations
+
+      - name: Delete temporary Neon branch
+        if: ${{ always() && steps.neon.outputs.branch_id != '' }}
+        uses: neondatabase/delete-branch-action@v3
+        with:
+          project_id: ${{ vars.NEON_PROJECT_ID }}
+          api_key: ${{ secrets.NEON_API_KEY }}
+          branch: ${{ steps.neon.outputs.branch_id }}
