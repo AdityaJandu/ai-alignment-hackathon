@@ -66,11 +66,17 @@ jobs:
       - name: Build production applications
         run: pnpm build
 
+      - name: Check the bundled server without a listener
+        run: node apps/server/test/verify-build.mjs
+
+      - name: Verify private code stays out of the browser
+        run: node apps/web/scripts/check-client-bundle.mjs
+
       - name: Run benchmarks
         run: pnpm bench
 
   postgres-integration:
-    name: PostgreSQL integration (RLS + correlations)
+    name: PostgreSQL integration (auth and row isolation)
     runs-on: ubuntu-latest
     timeout-minutes: 35
 
@@ -80,27 +86,17 @@ jobs:
       github.event.pull_request.head.repo.full_name == github.repository
 
     steps:
-      - name: Checkout
-        uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-
-      - name: Set up pnpm
-        uses: pnpm/action-setup@v6.1.0
-
-      - name: Set up Node.js 24
-        uses: actions/setup-node@v7.1.0
+      - uses: pnpm/action-setup@v6.1.0
+      - uses: actions/setup-node@v7.1.0
         with:
           node-version: 24
           cache: pnpm
           cache-dependency-path: pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
 
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      # The Neon GitHub integration supplies NEON_API_KEY and NEON_PROJECT_ID.
-      # This project must be dedicated to CI; its primary branch must remain empty
-      # so each temporary branch exercises the full migration chain from scratch.
       - name: Validate Neon GitHub integration
         env:
           NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
@@ -148,17 +144,15 @@ jobs:
           {
             printf 'DATABASE_URL=%s\n' "$NEON_CI_DATABASE_URL"
             printf 'DIRECT_DATABASE_URL=%s\n' "$NEON_CI_DATABASE_URL"
+            printf 'BETTER_AUTH_SECRET=%s\n' 'test-only-disposable-ci-auth-secret'
           } >> "$GITHUB_ENV"
 
       - name: Apply migrations to the fresh CI database
-        run: pnpm --filter @persona-os/db migrate
-
+        run: pnpm db:migrate
       - name: Test PostgreSQL RLS isolation
         run: pnpm test:rls
-
-      - name: Test live market correlations and Market Hub E2E
-        run: pnpm --filter @persona-os/core test:correlations
-
+      - name: Test live server integration
+        run: pnpm --filter @persona-os/server exec vitest run --config vitest.live.config.ts
       - name: Delete temporary Neon branch
         if: ${{ always() && steps.neon.outputs.branch_id != '' }}
         uses: neondatabase/delete-branch-action@v3

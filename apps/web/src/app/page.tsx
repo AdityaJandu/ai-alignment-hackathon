@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth-server";
 import { resolveProtectedRouteGuard } from "@/lib/route-guards";
+import { PersonaHome } from "@/modules/persona/ui/views/persona-home";
 
 export default async function HomePage() {
   const session = await getSession();
@@ -10,10 +11,5 @@ export default async function HomePage() {
     redirect(redirectTarget);
   }
 
-  return (
-    <main className="min-h-screen bg-background text-foreground flex items-center justify-center p-4">
-      {/* Blank landing page after authentication */}
-    </main>
-  );
+  return <PersonaHome key={session?.user.id} />;
 }
-

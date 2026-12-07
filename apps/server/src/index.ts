@@ -1,20 +1,22 @@
-/**
- * Production HTTP and Webhook server entrypoint.
- * Boots Fastify server instance, attaches shutdown hooks, and binds to network port.
- */
+import { closeDb } from "@persona-os/db";
 import { buildServer } from "./app";
 
-const server = await buildServer();
+export { buildServer };
 
-const shutdown = () => {
-  void server.close().catch((err: unknown) => {
-    server.log.error({ err }, "Server shutdown failed");
-    process.exitCode = 1;
+if (import.meta.main) {
+  const server = await buildServer();
+  server.addHook("onClose", closeDb);
+  const shutdown = () => {
+    void server.close().catch(() => {
+      server.log.error("Server shutdown failed");
+      process.exitCode = 1;
+    });
+  };
+  process.once("SIGTERM", shutdown);
+  process.once("SIGINT", shutdown);
+
+  await server.listen({
+    port: Number(process.env.PORT ?? 4000),
+    host: process.env.HOST ?? "0.0.0.0",
   });
-};
-process.once("SIGTERM", shutdown);
-process.once("SIGINT", shutdown);
-
-const port = Number(process.env.PORT ?? 4000);
-await server.listen({ port, host: "0.0.0.0" });
-server.log.info(`Webhook Gateway ready at http://localhost:${port}/webhooks/nango`);
+}

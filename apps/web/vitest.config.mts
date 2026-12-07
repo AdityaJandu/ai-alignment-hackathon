@@ -8,9 +8,6 @@ import { defineConfig } from "vitest/config";
  * exactly as Next.js does, so tests import modules the same way the application does.
  */
 export default defineConfig({
-  esbuild: {
-    jsx: "automatic",
-  },
   resolve: {
     alias: {
       "@": path.resolve(import.meta.dirname, "src"),

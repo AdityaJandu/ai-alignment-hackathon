@@ -8,13 +8,15 @@
     "includes": [
       "**",
       "!**/node_modules",
+      "!**/.agents",
+      "!**/.codex",
       "!**/.next",
       "!**/dist",
       "!**/drizzle",
       "!**/public",
       "!**/docs/architecture",
       "!**/tw-animate.css",
-      "!**/packages/ui/src/components/ui"
+      "!**/apps/web/src/components/ui"
     ]
   },
   "formatter": {

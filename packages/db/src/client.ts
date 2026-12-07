@@ -8,7 +8,7 @@ if (!neonConfig.webSocketConstructor) {
 }
 
 export type Schema = typeof schema;
-export type Database = NeonDatabase<Schema>;
+export type Database = NeonDatabase<Schema> & { $client: Pool };
 
 /**
  * Initializes a new Drizzle ORM client connected via Neon WebSocket Pool.
@@ -63,3 +63,9 @@ export const db: Database = new Proxy(proxyTarget, {
     return Reflect.get(getDb(), prop);
   },
 });
+
+export async function closeDb(): Promise<void> {
+  const dbInstance = defaultDb;
+  defaultDb = null;
+  await dbInstance?.$client.end();
+}

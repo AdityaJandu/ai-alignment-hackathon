@@ -10,11 +10,15 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "vitest run --passWithNoTests"
+    "test": "vitest run"
   },
   "devDependencies": {
     "typescript": "^7.0.2",
     "vitest": "^5.0.5"
   },
-  "dependencies": {}
+  "dependencies": {
+    "@persona-os/platform": "workspace:*",
+    "@persona-os/shared": "workspace:*",
+    "zod": "^4.6.7"
+  }
 }

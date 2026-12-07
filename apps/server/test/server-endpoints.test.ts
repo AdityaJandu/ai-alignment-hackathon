@@ -152,7 +152,6 @@ describe("apps/server HTTP Endpoints", () => {
         type: "query",
         userId: "usr_1",
         code: "INTERNAL_SERVER_ERROR",
-        err: cause,
       }),
       "tRPC request failed",
     );

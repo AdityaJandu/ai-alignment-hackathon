@@ -1,6 +1,7 @@
 import {
   auth,
   getSession as getAuthSession,
+  publicSession,
   type Session,
   toNextJsHandler,
 } from "@persona-os/auth";
@@ -9,11 +10,10 @@ import { cache } from "react";
 
 /**
  * Server-side session resolver and Better Auth handler gateway for Next.js Server
- * Components and Route Handlers. `getSession` resolves from the Upstash Redis session
- * cache (180s TTL) and is memoized per request by React `cache()`.
+ * Components and Route Handlers. React memoizes the verified session per request.
  */
 export type { Session };
-export { auth, toNextJsHandler };
+export { auth, publicSession, toNextJsHandler };
 
 export const getSession = cache(async (): Promise<Session> => {
   const reqHeaders = await headers();

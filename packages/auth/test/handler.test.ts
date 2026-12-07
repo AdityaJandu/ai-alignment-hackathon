@@ -19,10 +19,7 @@ vi.mock("better-auth", () => ({
   }),
 }));
 
-import {
-  auth,
-  invalidateSessionCache,
-} from "../src/index";
+import { auth, invalidateSessionCache } from "../src/index";
 import { LEGACY_SESSION_KEY_PREFIX, sessionCacheKey } from "../src/session";
 
 describe("@persona-os/auth cachedHandler proxy", () => {

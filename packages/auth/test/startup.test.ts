@@ -58,3 +58,16 @@ describe("Production startup environment validation", { timeout: 15000 }, () => 
     );
   });
 });
+
+it("fails production startup when the session signing secret is too short", async () => {
+  vi.resetModules();
+  vi.stubEnv("NODE_ENV", "production");
+  vi.stubEnv("BETTER_AUTH_SECRET", "too-short");
+  vi.stubEnv("BETTER_AUTH_URL", "https://api.example.test");
+  vi.stubEnv("NEXT_PUBLIC_APP_URL", "https://app.example.test");
+  try {
+    await expect(import("../src/index")).rejects.toThrow("32 characters");
+  } finally {
+    vi.unstubAllEnvs();
+  }
+});

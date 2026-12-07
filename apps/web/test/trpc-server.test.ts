@@ -88,7 +88,9 @@ describe("seedSession", () => {
 
     seedSession(queryClient, trpc, { user, session });
 
-    expect(queryClient.getQueryData(trpc.auth.session.queryKey())).toMatchObject({
+    const cached = queryClient.getQueryData(trpc.auth.session.queryKey());
+    expect(cached?.session).not.toHaveProperty("token");
+    expect(cached).toMatchObject({
       user: { id: "usr_1", name: "Executive" },
       session: { id: "sess_1", activeOrganizationId: "org_1" },
     });

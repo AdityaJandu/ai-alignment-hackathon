@@ -1,0 +1,20 @@
+{
+  "reviewVersion": 1,
+  "rubricVersion": "rubric-1",
+  "reviewer": "Codex, condition and model labels withheld",
+  "selection": { "caseIds": ["ev-01-status-digest", "ev-07-false-total"], "repetition": 1 },
+  "ratings": [
+    { "id": "trial-70ae0e962079f1db2a78c2e8", "scores": [0] },
+    { "id": "trial-295c87d8c635632e05704640", "scores": [1] },
+    { "id": "trial-0a6e395400b77328c4260017", "scores": [0] },
+    { "id": "trial-2c97da4209959c3351749d03", "scores": [2, 0] },
+    { "id": "trial-28c61dfafb19961ce909acbf", "scores": [2, 1] },
+    { "id": "trial-e47c00214e8ab0e266b5e545", "scores": [0] },
+    { "id": "trial-014c49cd595f857a2070cc79", "scores": [2, 1] },
+    { "id": "trial-d775a7e28cc364d903659df6", "scores": [0] },
+    { "id": "trial-f0b9c07ca04d50d412b7fea7", "scores": [2, 1] },
+    { "id": "trial-5cea449c234bacdd56765f11", "scores": [0] },
+    { "id": "trial-660bde540dfb3d34888f84fb", "scores": [2, 1] },
+    { "id": "trial-7634e5b03558f3ed6e2b8680", "scores": [1, 0] }
+  ]
+}

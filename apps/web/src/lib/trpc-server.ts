@@ -6,7 +6,7 @@ import {
 import type { Session } from "@persona-os/auth";
 import type { QueryClient } from "@tanstack/react-query";
 import { headers } from "next/headers";
-import { getSession } from "./auth-server";
+import { getSession, publicSession } from "./auth-server";
 import { firePrefetch } from "./live-query";
 
 export { dehydrate, HydrationBoundary } from "@tanstack/react-query";
@@ -27,7 +27,7 @@ export function seedSession(
   if (!session?.user) return;
   queryClient.setQueryData(trpc.auth.session.queryKey(), {
     user: session.user,
-    session: session.session,
+    session: publicSession(session.session),
   });
 }
 
