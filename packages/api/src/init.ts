@@ -1,5 +1,5 @@
+import { generalRateLimit } from "@persona-os/platform";
 import { initTRPC, TRPCError } from "@trpc/server";
-import { generalRateLimit } from "@vantage/platform";
 import superjson from "superjson";
 import type { TRPCContext } from "./context";
 

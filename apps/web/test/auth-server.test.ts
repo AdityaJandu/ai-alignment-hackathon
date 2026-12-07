@@ -9,7 +9,7 @@ vi.mock("next/headers", () => ({
   headers: mocks.headers,
 }));
 
-vi.mock("@vantage/auth", () => ({
+vi.mock("@persona-os/auth", () => ({
   getSession: mocks.getAuthSession,
 }));
 
@@ -20,11 +20,11 @@ describe("apps/web getSession helper", () => {
     vi.clearAllMocks();
   });
 
-  it("forwards Next.js request headers to @vantage/auth getSession", async () => {
+  it("forwards Next.js request headers to @persona-os/auth getSession", async () => {
     const mockHeaders = new Headers({ cookie: "better-auth.session_token=test-123" });
     mocks.headers.mockResolvedValue(mockHeaders);
     const mockSession = {
-      user: { id: "user-1", email: "test@vantage.sh" },
+      user: { id: "user-1", email: "test@example.test" },
       session: { id: "session-1", activeOrganizationId: "org-1" },
     };
     mocks.getAuthSession.mockResolvedValue(mockSession);

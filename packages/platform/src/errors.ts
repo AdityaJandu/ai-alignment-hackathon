@@ -13,7 +13,7 @@ export type AppErrorKind =
   | "INTERNAL";
 
 /**
- * Standard domain error across all Vantage packages.
+ * Standard domain error across all Persona OS packages.
  * Carries an error kind to decouple application logic from transport-specific status codes.
  */
 export class AppError extends Error {

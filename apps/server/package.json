@@ -1,5 +1,5 @@
 {
-  "name": "@vantage/server",
+  "name": "@persona-os/server",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -20,12 +20,12 @@
   "dependencies": {
     "@fastify/cors": "^11.3.1",
     "@fastify/helmet": "^13.2.0",
-    "@vantage/api": "workspace:*",
-    "@vantage/auth": "workspace:*",
-    "@vantage/core": "workspace:*",
-    "@vantage/db": "workspace:*",
-    "@vantage/platform": "workspace:*",
-    "@vantage/shared": "workspace:*",
+    "@persona-os/api": "workspace:*",
+    "@persona-os/auth": "workspace:*",
+    "@persona-os/core": "workspace:*",
+    "@persona-os/db": "workspace:*",
+    "@persona-os/platform": "workspace:*",
+    "@persona-os/shared": "workspace:*",
     "fastify": "^5.12.7",
     "fastify-raw-body": "^6.0.2",
     "zod": "^4.6.7"

@@ -1,10 +1,10 @@
 ---
 name: vantage-db-and-tenant-rls
-description: Complete database, schema, and PostgreSQL authority for Vantage: Drizzle ORM schemas, Neon connection pooling vs direct migration endpoints, forced Row-Level Security (RLS) with withTenant(), composite indexing on (organization_id, ...), idempotent canonical upserts, canonical_deal_stage_history audits, and zero-float currency math.
+description: Complete database, schema, and PostgreSQL authority for Persona OS: Drizzle ORM schemas, Neon connection pooling vs direct migration endpoints, forced Row-Level Security (RLS) with withTenant(), composite indexing on (organization_id, ...), idempotent canonical upserts, canonical_deal_stage_history audits, and zero-float currency math.
 ---
-# Vantage Database, Neon Postgres & Tenant RLS Architecture
+# Persona OS Database, Neon Postgres & Tenant RLS Architecture
 
-Complete, authoritative guide for Drizzle ORM schemas, migrations, PostgreSQL Row-Level Security (RLS), Neon Serverless connection management, and high-performance querying in `@vantage/db` and `@vantage/core`.
+Complete, authoritative guide for Drizzle ORM schemas, migrations, PostgreSQL Row-Level Security (RLS), Neon Serverless connection management, and high-performance querying in `@persona-os/db` and `@persona-os/core`.
 
 ## When to Use
 
@@ -12,7 +12,7 @@ Complete, authoritative guide for Drizzle ORM schemas, migrations, PostgreSQL Ro
 - Generating or applying database migrations via Drizzle Kit (`db:generate`, `db:migrate`)
 - Configuring Neon connections (`DATABASE_URL` pooled vs `DIRECT_DATABASE_URL` direct DDL)
 - Enforcing multi-tenant isolation via `withTenant(db, ctx, tx)` and `FORCE ROW LEVEL SECURITY`
-- Writing database queries, composite indexes, aggregations, or bulk inserts in `@vantage/core`
+- Writing database queries, composite indexes, aggregations, or bulk inserts in `@persona-os/core`
 - Persisting normalized canonical records with SHA-256 deduplication and `canonical_deal_stage_history` audits
 
 ---
@@ -32,7 +32,7 @@ Neon provides two distinct connection endpoints configured via environment varia
 
 ```bash
 # 1. Generate SQL migration after editing schema files
-pnpm --filter @vantage/db db:generate
+pnpm --filter @persona-os/db db:generate
 
 # 2. Apply pending migrations to the active database (root script; uses DIRECT_DATABASE_URL)
 pnpm db:migrate
@@ -52,7 +52,7 @@ pnpm db:migrate
 All tenant-scoped reads and writes MUST execute inside `withTenant(db, ctx, async (tx) => ...)` from `packages/db/src/tenant.ts`:
 
 ```typescript
-import { withTenant, signals, visibleTo } from "@vantage/db";
+import { withTenant, signals, visibleTo } from "@persona-os/db";
 import { and, eq } from "drizzle-orm";
 
 return withTenant(db, { organizationId, userId, role }, async (tx) => {
@@ -145,6 +145,6 @@ When persisting records in `packages/core/src/use-cases/integrations/persist-rec
 
 ## Gotchas
 
-- **Better Auth Boundary:** Vantage uses Better Auth (`packages/auth`), NOT Supabase Auth.
+- **Better Auth Boundary:** Persona OS uses Better Auth (`packages/auth`), NOT Supabase Auth.
 - **Root `db` Instance Prohibition:** Never call `db.select()`, `db.insert()`, or `db.update()` directly on tenant tables outside `withTenant`.
 - **Test Integrity:** Every schema addition must have corresponding schema and migration assertion tests in `packages/db/test/`.

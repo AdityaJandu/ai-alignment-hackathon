@@ -28,7 +28,7 @@ Keep staging/production database URLs in separate GitHub Environments and scope 
 
 - The root `package.json` declares the intended package manager version in `packageManager` so `pnpm/action-setup` installs the correct pnpm release.
 - The root scripts `test`, `test:rls`, `typecheck`, `lint`, `build`, and `bench` exist and use the expected local database environment variables where needed.
-- `pnpm --filter @vantage/db migrate` reads `DATABASE_URL` or `DIRECT_DATABASE_URL` and applies migrations with the `neondb_owner` role.
+- `pnpm --filter @persona-os/db migrate` reads `DATABASE_URL` or `DIRECT_DATABASE_URL` and applies migrations with the `neondb_owner` role.
 - PostgreSQL 16 matches the production database major version closely enough for integration testing.
 
 Update this file if workflow commands or branch-check names change.

@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
-vi.mock("@vantage/api-client", async () => {
+vi.mock("@persona-os/api-client", async () => {
   const actual =
     await vi.importActual<typeof import("@tanstack/react-query")>("@tanstack/react-query");
   return {
@@ -24,7 +24,7 @@ vi.mock("@vantage/api-client", async () => {
   };
 });
 
-vi.mock("@vantage/auth/client", () => ({
+vi.mock("@persona-os/auth/client", () => ({
   authClient: {
     signIn: {
       email: vi.fn(),

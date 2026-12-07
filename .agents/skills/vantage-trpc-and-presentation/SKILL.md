@@ -1,10 +1,10 @@
 ---
 name: vantage-trpc-and-presentation
-description: End-to-end tRPC v11 APIs, TanStack Query v5 reactive state management, Fastify transport, SSR hydration, in-process testing, and universal UI presentation across Next.js 16 (apps/web) and Expo React Native (apps/mobile). Use when creating/modifying tRPC routers in packages/api, writing procedure bases, testing with createCallerFactory, mapping errors with mapAppErrors(), wiring query/mutation options, prefetching on server, or building UI with shadcn/ui and NativeWind v4.
+description: End-to-end tRPC v11 APIs, TanStack Query v5 reactive state management, Fastify transport, SSR hydration, in-process testing, and Next.js 16 web presentation (apps/web). Use when creating/modifying tRPC routers in packages/api, writing procedure bases, testing with createCallerFactory, mapping errors with mapAppErrors(), wiring query/mutation options, prefetching on server, or building UI with shadcn/ui.
 ---
-# Vantage tRPC, TanStack Query & Universal Presentation Architecture
+# Persona OS tRPC, TanStack Query & Universal Presentation Architecture
 
-Comprehensive, single-source-of-truth guide for tRPC v11 APIs, TanStack Query v5 state management, Fastify server transport, Next.js 16 App Router SSR, and Expo React Native presentation.
+Comprehensive, single-source-of-truth guide for tRPC v11 APIs, TanStack Query v5 state management, Fastify server transport, Next.js 16 App Router SSR and presentation.
 
 ## When to Use
 
@@ -14,8 +14,8 @@ Comprehensive, single-source-of-truth guide for tRPC v11 APIs, TanStack Query v5
 - Unit and integration testing tRPC procedures with `createCallerFactory` in `packages/api/test/`
 - Mounting tRPC on Fastify via `fastifyTRPCPlugin` in `apps/server/src/index.ts`
 - Executing server callers (`createServerCaller`, `createServerTrpc`) in `packages/api-client/src/server.ts`
-- Querying, mutating, and invalidating server-state across `apps/web` and `apps/mobile`
-- Building and styling UI screens using `@vantage/ui` (`shadcn/ui` + Tailwind v4) or `reactnativereusables` (NativeWind v4)
+- Querying, mutating, and invalidating server-state in `apps/web`
+- Building and styling UI screens using `@persona-os/ui` (`shadcn/ui` + Tailwind v4)
 
 ---
 
@@ -42,7 +42,7 @@ Procedures in `packages/api/src/routers/*` must strictly:
 // packages/api/src/routers/briefings.ts
 import { orgProcedure } from "../init";
 import { mapAppErrors } from "../errors";
-import { getBriefingSummary } from "@vantage/core";
+import { getBriefingSummary } from "@persona-os/core";
 
 export const briefingsRouter = createTRPCRouter({
   summary: orgProcedure.query(async ({ ctx }) =>
@@ -100,7 +100,7 @@ Never launch HTTP dev servers or mock raw `fetch()` to test tRPC procedures. Tes
 
 ```typescript
 import { describe, expect, it } from "vitest";
-import { appRouter, createCallerFactory } from "@vantage/api";
+import { appRouter, createCallerFactory } from "@persona-os/api";
 
 const createCaller = createCallerFactory(appRouter);
 
@@ -173,7 +173,7 @@ Every protected Next.js Server Component page or layout follows this pattern:
 
 ---
 
-## 3. Client State Management & Presentation Stack (`apps/web` & `apps/mobile`)
+## 3. Client State Management & Presentation Stack (`apps/web`)
 
 ### TanStack Query v5 Options Factory
 
@@ -270,53 +270,33 @@ export function SignalDetailView({ id }: { id: string }) {
 
 ### Tenant Isolation & Cache Hygiene
 
-On user logout or organization switch in either `apps/web` or `apps/mobile`:
+On user logout or organization switch in `apps/web`:
 - Call `queryClient.clear()` immediately before navigation.
 - Guarantees zero cross-tenant data retention in cache.
 
 ### Universal Organization & Session Queries via tRPC
 
-Never use bare `useEffect` or raw `authClient.organization.list()` to fetch organizations or session state in client components or mobile screens:
+Never use bare `useEffect` or raw `authClient.organization.list()` to fetch organizations or session state in client components:
 - Use `trpc.auth.viewer.queryOptions()` with `useSuspenseQuery` or `useQuery` — the viewer query returns `user`, `session`, `activeOrg`, and `organizations` together, backend-cached with the org list cache spec and automatically deduplicated on the client by TanStack Query.
 - Invalidate via `queryClient.invalidateQueries(trpc.auth.viewer.queryFilter())` on any organization creation, mutation, or activation.
 
-### Mobile Networking & Pull-to-Refresh
-
-- **Pull-to-Refresh Invalidation:** Use `queryClient.invalidateQueries(trpc.<router>.<procedure>.queryFilter())` inside `RefreshControl`.
-- **Encrypted Session Storage:** Offline briefing caches and session tokens are stored strictly via `expo-secure-store`. `AsyncStorage` is forbidden for secrets.
-- **Deep-Linking:** Native push notifications route directly to `/(app)/signals/[id]`.
-
 ### Approved UI Component Libraries & Styling
 
-- **Web (`apps/web` & `packages/ui`):** Import `shadcn/ui` Base UI + Tailwind v4 components from `@vantage/ui` (`Card`, `Badge`, `Button`, `Dialog`, `Tabs`, `Skeleton`, `Separator`, `Alert`, `Empty`, `Spinner`, `InputGroup`, `Sidebar`). Always use `cn` from `@vantage/ui` for conditional classes.
-- **Mobile (`apps/mobile`):** Use `reactnativereusables` (`@rn-primitives/*`) from `apps/mobile/src/components/ui/*` styled with **NativeWind v4** (`Card`, `Badge`, `Button`, `Dialog`, `Tabs`, `Skeleton`, `Separator`, `Alert`, `Empty`, `Spinner`, `Collapsible`). Always use `cn` from `@/lib/utils` for conditional classes.
+- **Web (`apps/web` & `packages/ui`):** Import `shadcn/ui` Base UI + Tailwind v4 components from `@persona-os/ui` (`Card`, `Badge`, `Button`, `Dialog`, `Tabs`, `Skeleton`, `Separator`, `Alert`, `Empty`, `Spinner`, `InputGroup`, `Sidebar`). Always use `cn` from `@persona-os/ui` for conditional classes.
 
 ### CLI-First Component Installation Workflow & Guardrails
 
 - **Web (`packages/ui`):** Install individual official primitives using `pnpm dlx shadcn@latest add <component> -c packages/ui --dry-run` then apply with `-c packages/ui -y`.
   - Never run blanket `add --all --overwrite`. Always inspect diffs per component before accepting file overwrites.
   - **CSS & Dependency Guardrail:** Never overwrite `packages/ui/src/styles/globals.css` (which contains our Base UI `@theme` inline definitions and semantic token contract) or modify pinned dependency versions in `package.json`.
-  - Convert any generated `@/...` alias imports to relative paths (e.g. `../../lib/utils` or `./button`) so `@vantage/ui` primitives resolve cleanly across monorepo consumers.
+  - Convert any generated `@/...` alias imports to relative paths (e.g. `../../lib/utils` or `./button`) so `@persona-os/ui` primitives resolve cleanly across monorepo consumers.
   - Re-export newly added primitives from `packages/ui/src/index.ts`.
-- **Mobile (`apps/mobile`):** Install individual official primitives using `pnpm dlx @react-native-reusables/cli@latest add <component> -c apps/mobile`.
-  - Never run blanket overwrites.
-  - **CSS & Dependency Guardrail:** Never overwrite `apps/mobile/global.css` (which contains our HSL semantic tokens) or `apps/mobile/tailwind.config.js`.
-  - Primitives are installed directly into `apps/mobile/src/components/ui`. Validate with `pnpm dlx @react-native-reusables/cli@latest doctor -c apps/mobile`.
 
-### React Native Reusables (RNR) Extension Pattern
-
-When a primitive is missing from the upstream RNR registry (e.g., `spinner.tsx`, `empty.tsx`, `CardAction` or `size="sm"` in `card.tsx`), implement it following the exact upstream RNR anatomy:
-1. **Semantic Styling:** Use `cn` from `@/lib/utils` and `cva` (`class-variance-authority`) for variant management.
-2. **Typography Inheritance:** Wrap text children in `TextClassContext.Provider` so nested typography styles cascade properly without manual props.
-3. **Native Interoperability:** Use NativeWind `cssInterop` (or `@rn-primitives/*` slot wrappers with `asChild`) for native components requiring direct CSS class bridging (e.g., `ActivityIndicator` in `spinner.tsx`).
-4. **Code Quality:** Zero inline comments (use top-level JSDoc blocks), full TypeScript interfaces extending standard `React.ComponentPropsWithoutRef<typeof View>` (or respective primitive).
-
-### Zero-Surface-Div / Zero-Surface-View & Block Composition Law
+### Surface and Block Composition
 
 1. **Surface Law:**
    - Any visual container or box that renders a border, background color, shadow, or grouped padding is a *surface*.
-   - **Web (`apps/web` & `packages/ui`):** Surfaces MUST be composed from official primitives in `@vantage/ui` (`Card`, `CardHeader`, `CardTitle`, `CardDescription`, `CardAction`, `CardContent`, `CardFooter`, `Alert`, `AlertTitle`, `AlertDescription`, `Empty`, `EmptyHeader`, `EmptyMedia`, `EmptyTitle`, `EmptyDescription`, `EmptyContent`, `Badge`, `Button`, `InputGroup`, `Separator`, `Tabs`, `TabsList`, `TabsTrigger`). Raw `div`s, `span`s, or `p`s styled with borders, backgrounds, or custom padding as pseudo-cards, pills, alert banners, or button filters are strictly forbidden.
-   - **Mobile (`apps/mobile`):** Surfaces MUST be composed from React Native Reusables (RNR) primitives in `apps/mobile/src/components/ui` (`Card`, `CardHeader`, `CardTitle`, `CardDescription`, `CardAction`, `CardContent`, `CardFooter`, `Alert`, `AlertTitle`, `AlertDescription`, `Empty`, `EmptyHeader`, `EmptyMedia`, `EmptyTitle`, `EmptyDescription`, `EmptyContent`, `Badge`, `Button`, `Separator`, `Tabs`, `TabsList`, `TabsTrigger`, `Collapsible`). Raw `View`s or `Text` styled with borders, backgrounds, or custom padding as pseudo-cards, pills, alert banners, or button filters are strictly forbidden.
+   - **Web (`apps/web` & `packages/ui`):** Surfaces MUST be composed from official primitives in `@persona-os/ui` (`Card`, `CardHeader`, `CardTitle`, `CardDescription`, `CardAction`, `CardContent`, `CardFooter`, `Alert`, `AlertTitle`, `AlertDescription`, `Empty`, `EmptyHeader`, `EmptyMedia`, `EmptyTitle`, `EmptyDescription`, `EmptyContent`, `Badge`, `Button`, `InputGroup`, `Separator`, `Tabs`, `TabsList`, `TabsTrigger`). Raw `div`s, `span`s, or `p`s styled with borders, backgrounds, or custom padding as pseudo-cards, pills, alert banners, or button filters are strictly forbidden.
 
 2. **Form Law:**
    - Web forms MUST follow the official shadcn Field composition hierarchy: `FieldGroup -> Field -> FieldLabel + Input / InputGroup + FieldDescription / FieldError`.
@@ -332,7 +312,6 @@ When a primitive is missing from the upstream RNR registry (e.g., `spinner.tsx`,
 
 ## Gotchas
 
-- **NativeWind Version Lock:** `apps/mobile` uses **NativeWind v4**. Never apply NativeWind v5 setup instructions.
-- **Client Bundle Isolation:** Never import runtime code from `@vantage/api` or `@vantage/db` in client components or `apps/mobile`; import only types and client proxies via `@vantage/api-client` — and reach that package only through `apps/*/src/lib/trpc-client.ts`.
-- **Route paths:** `ROUTES` and the tri-state guards live in `packages/shared/src/routes.ts`, re-exported unchanged by `apps/*/src/lib/route-guards.ts` (via `apps/*/src/lib/shared.ts`); `(dashboard)` and the top-level `(onboarding)`/`settings` groups are gone. Web serves `/`, `/integrations`, `/workspace`, `/signals/[id]`, `/settings{,/terms,/privacy}`; mobile serves the same paths from `(auth)` and `(app)`. Signal detail and settings live on the mobile stack, not inside `NativeTabs`. `resolveProtectedRouteGuard(data, pathname?)` exempts `/settings/terms` and `/settings/privacy` (`isPublicLegalRoute`), so on web the guard sits on each protected page — never in the `(tabs)` layout, which must render for signed-out legal visitors — and on mobile the `(app)` layout skips the redirect for those paths while `settings/index.tsx` re-checks. Retired `/settings/integrations` and `/settings/workspace` URLs are 307-redirected by `apps/web/next.config.ts`. Settings, Terms and Privacy views are built on both apps with strictly factual copy.
-- **Zero Raw Fetch:** Never execute direct `fetch()` or `axios` calls to Vantage backend endpoints; all communication must go through `@vantage/api-client`.
+- **Client Bundle Isolation:** Never import runtime code from `@persona-os/api` or `@persona-os/db` in client components; import only types and client proxies via `@persona-os/api-client` — and reach that package only through `apps/web/src/lib/trpc-client.ts`.
+- **Route paths:** Import the shared route table and guards from the gateways in `apps/web/src/lib`.
+- **Zero Raw Fetch:** Never execute direct `fetch()` or `axios` calls to Persona OS backend endpoints; all communication must go through `@persona-os/api-client`.

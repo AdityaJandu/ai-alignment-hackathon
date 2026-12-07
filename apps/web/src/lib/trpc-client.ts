@@ -1,10 +1,5 @@
 "use client";
 
-/**
- * Client-side tRPC v11 and TanStack Query v5 gateway for apps/web.
- * Feature modules and routes import query, mutation and cache helpers only from here.
- */
-export { QueryErrorResetBoundary } from "@tanstack/react-query";
 export {
   ApiProvider,
   dehydrate,
@@ -20,4 +15,9 @@ export {
   useQuery,
   useQueryClient,
   useSuspenseQuery,
-} from "@vantage/api-client";
+} from "@persona-os/api-client";
+/**
+ * Client-side tRPC v11 and TanStack Query v5 gateway for apps/web.
+ * Feature modules and routes import query, mutation and cache helpers only from here.
+ */
+export { QueryErrorResetBoundary } from "@tanstack/react-query";

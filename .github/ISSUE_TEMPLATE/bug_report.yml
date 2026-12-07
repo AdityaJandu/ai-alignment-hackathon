@@ -1,5 +1,5 @@
 name: Bug report
-description: Report a reproducible defect in Vantage.
+description: Report a reproducible defect in Persona OS.
 title: "bug: "
 body:
   - type: markdown

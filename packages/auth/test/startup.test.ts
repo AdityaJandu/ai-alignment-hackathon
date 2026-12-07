@@ -1,13 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@vantage/db", () => ({
+vi.mock("@persona-os/db", () => ({
   db: {},
   schemas: {},
 }));
 
 // Partial: the real cacheSpecFor is needed to build the session family spec.
-vi.mock("@vantage/platform", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@vantage/platform")>()),
+vi.mock("@persona-os/platform", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@persona-os/platform")>()),
   isRedisConfigured: false,
   getCachedData: vi.fn(),
   setCachedData: vi.fn(),
@@ -29,7 +29,7 @@ describe("Production startup environment validation", { timeout: 15000 }, () => 
   it("throws startup error in production when BETTER_AUTH_SECRET is missing", async () => {
     process.env.NODE_ENV = "production";
     delete process.env.BETTER_AUTH_SECRET;
-    process.env.BETTER_AUTH_URL = "https://api.vantage.com";
+    process.env.BETTER_AUTH_URL = "https://api.example.test";
 
     await expect(import("../src/index")).rejects.toThrow(
       "[auth] Missing required environment variable: BETTER_AUTH_SECRET must be set in production.",

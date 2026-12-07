@@ -1,5 +1,5 @@
+import { AppError } from "@persona-os/platform";
 import { TRPCError } from "@trpc/server";
-import { AppError } from "@vantage/platform";
 import { describe, expect, it } from "vitest";
 import { mapAppErrors } from "../src/errors";
 

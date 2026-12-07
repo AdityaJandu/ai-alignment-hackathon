@@ -1,4 +1,4 @@
-# @vantage/platform
+# @persona-os/platform
 
 Distributed infrastructure, caching, rate limiting, and application error primitives powered by Upstash Redis.
 
@@ -12,6 +12,6 @@ Distributed infrastructure, caching, rate limiting, and application error primit
 
 ## Testing
 ```bash
-pnpm --filter @vantage/platform test
-pnpm --filter @vantage/platform typecheck
+pnpm --filter @persona-os/platform test
+pnpm --filter @persona-os/platform typecheck
 ```

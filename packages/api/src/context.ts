@@ -1,4 +1,4 @@
-import { getSession, toHeaders as normalizeHeaders, type SessionWithUser } from "@vantage/auth";
+import { getSession, toHeaders as normalizeHeaders, type SessionWithUser } from "@persona-os/auth";
 
 export type { SessionWithUser };
 
@@ -50,7 +50,7 @@ export interface TRPCContext {
 /**
  * Normalizes input headers into a standard WHATWG Headers instance.
  */
-export { toHeaders } from "@vantage/auth";
+export { toHeaders } from "@persona-os/auth";
 
 /** Client trace ids are accepted only in this shape, so logs cannot be poisoned or spoofed. */
 const TRACE_ID_PATTERN = /^[A-Za-z0-9._-]{8,64}$/;

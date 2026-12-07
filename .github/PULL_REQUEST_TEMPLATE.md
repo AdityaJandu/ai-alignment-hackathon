@@ -13,7 +13,7 @@
 - **API or UI behavior:** None / describe the impact.
 - **Rollback or operational steps:** None / describe the steps.
 
-## Vantage invariants
+## Persona OS invariants
 - [ ] Dependency direction and the existing architecture guards remain valid.
 - [ ] Tenant-table access follows the established `withTenant` / RLS pattern; shared global tables retain the intended restricted permissions.
 - [ ] Custom SQL remains quarantined in `packages/db/src/sql-helpers.ts`.
@@ -27,12 +27,12 @@
 | Check | Result / notes |
 |---|---|
 | Focused regression tests | |
-| `pnpm --filter @vantage/db exec drizzle-kit check` (if schema/migrations changed) | |
+| `pnpm --filter @persona-os/db exec drizzle-kit check` (if schema/migrations changed) | |
 | `pnpm typecheck` | |
 | `pnpm lint` | |
 | `pnpm test` | |
 | `pnpm test:rls` (if DB/RLS behavior changed) | |
-| `pnpm --filter @vantage/core test:correlations` (if market pipeline/correlation behavior changed) | |
+| `pnpm --filter @persona-os/core test:correlations` (if market pipeline/correlation behavior changed) | |
 | `pnpm build` | |
 | Checks not run and why | |
 

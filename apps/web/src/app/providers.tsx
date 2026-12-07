@@ -3,7 +3,7 @@
 /**
  * Root client-side provider wrapper.
  *
- * Mounts `@vantage/api-client`'s `ApiProvider` containing the QueryClientProvider
+ * Mounts `@persona-os/api-client`'s `ApiProvider` containing the QueryClientProvider
  * and tRPC client context for all client component subtrees.
  */
 

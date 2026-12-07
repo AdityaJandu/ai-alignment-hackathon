@@ -1,5 +1,5 @@
 /**
- * Gateway over `@vantage/shared`: domain contracts, error parsing and the shared route table.
+ * Gateway over `@persona-os/shared`: domain contracts, error parsing and the shared route table.
  */
 export {
   type AppErrorCode,
@@ -14,4 +14,4 @@ export {
   resolveInitialRoute,
   resolveProtectedRouteGuard,
   type SessionGuardInput,
-} from "@vantage/shared";
+} from "@persona-os/shared";

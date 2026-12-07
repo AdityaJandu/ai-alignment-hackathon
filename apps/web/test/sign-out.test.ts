@@ -24,20 +24,4 @@ describe("runSignOut", () => {
     ).rejects.toThrow("offline");
     expect(purgeCaches).toHaveBeenCalled();
   });
-
-  it("clears the stored token before purging caches when one is provided", async () => {
-    const order: string[] = [];
-
-    await runSignOut({
-      revokeSession: vi.fn().mockResolvedValue(undefined),
-      clearToken: vi.fn().mockImplementation(async () => {
-        order.push("token");
-      }),
-      purgeCaches: () => {
-        order.push("caches");
-      },
-    });
-
-    expect(order).toEqual(["token", "caches"]);
-  });
 });

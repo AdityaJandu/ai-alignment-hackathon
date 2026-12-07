@@ -1,6 +1,6 @@
 /**
  * Canonical route paths and navigation guards (sign-in, sign-up, home).
- * Shared verbatim by apps/web and apps/mobile.
+ * Used by the web app's route guards.
  */
 export const ROUTES = {
   signIn: "/sign-in",

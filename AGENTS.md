@@ -53,7 +53,7 @@ Never cut: validation at trust boundaries, error handling that prevents data los
 
 ---
 
-# Vantage Agent Workflow
+# Persona OS Agent Workflow
 
 For every task:
 

@@ -1,5 +1,5 @@
 /**
- * Gateway over the shared route table (`@vantage/shared`): canonical `ROUTES`, `AppRoute`,
+ * Gateway over the shared route table (`@persona-os/shared`): canonical `ROUTES`, `AppRoute`,
  * `SessionGuardInput`, and navigation guards.
  */
 export {

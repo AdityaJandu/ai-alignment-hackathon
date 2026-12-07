@@ -1,5 +1,5 @@
+import { createServerTrpc } from "@persona-os/api-client/server";
 import { QueryClient } from "@tanstack/react-query";
-import { createServerTrpc } from "@vantage/api-client/server";
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { firePrefetch, seedSession } from "../src/lib/trpc-server";
@@ -31,7 +31,7 @@ function makeSessionFixtures() {
   const user = {
     id: "usr_1",
     name: "Executive",
-    email: "executive@vantage.test",
+    email: "executive@example.test",
     emailVerified: true,
     image: null,
     createdAt: new Date("2026-10-01T00:00:00.000Z"),
@@ -95,13 +95,13 @@ describe("seedSession", () => {
   });
 
   it("seeds nothing when the session carries no user", async () => {
-    const { createServerTrpc } = await import("@vantage/api-client/server");
+    const { createServerTrpc } = await import("@persona-os/api-client/server");
 
     seedSession(queryClient, createServerTrpc(), null);
 
     expect(
       queryClient.getQueryData(
-        (await import("@vantage/api-client/server")).createServerTrpc().auth.session.queryKey(),
+        (await import("@persona-os/api-client/server")).createServerTrpc().auth.session.queryKey(),
       ),
     ).toBeUndefined();
   });

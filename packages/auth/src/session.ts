@@ -1,4 +1,4 @@
-import { type CacheSpec, cacheSpecFor, getCachedData, setCachedData } from "@vantage/platform";
+import { type CacheSpec, cacheSpecFor, getCachedData, setCachedData } from "@persona-os/platform";
 import { z } from "zod";
 import { auth, invalidateSessionCache } from "./index";
 import { extractSessionToken, hashSessionToken, toHeaders } from "./session-token";

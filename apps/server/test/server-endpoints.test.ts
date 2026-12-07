@@ -11,8 +11,8 @@ const authMocks = vi.hoisted(() => ({
   authHandler: vi.fn(),
 }));
 
-vi.mock("@vantage/auth", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@vantage/auth")>();
+vi.mock("@persona-os/auth", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@persona-os/auth")>();
   return {
     ...actual,
     auth: { ...actual.auth, handler: authMocks.authHandler },
@@ -116,20 +116,23 @@ describe("apps/server HTTP Endpoints", () => {
     await server.close();
   });
 
-  it("does not reflect an arbitrary origin for credentialed CORS requests", async () => {
-    const server = await buildServer({ logger: false });
-    const response = await server.inject({
-      method: "OPTIONS",
-      url: "/trpc/auth.viewer",
-      headers: {
-        origin: "https://evil.example.net",
-        "access-control-request-method": "GET",
-      },
-    });
+  it.each(["https://evil.example.net", "flyon://app", "vantage://app", "exp://app"])(
+    "does not allow credentialed CORS requests from %s",
+    async (origin) => {
+      const server = await buildServer({ logger: false });
+      const response = await server.inject({
+        method: "OPTIONS",
+        url: "/trpc/auth.viewer",
+        headers: {
+          origin,
+          "access-control-request-method": "GET",
+        },
+      });
 
-    expect(response.headers["access-control-allow-origin"]).toBeUndefined();
-    await server.close();
-  });
+      expect(response.headers["access-control-allow-origin"]).toBeUndefined();
+      await server.close();
+    },
+  );
 
   it("logs unexpected tRPC failures at error level", () => {
     const log = { error: vi.fn(), warn: vi.fn() };

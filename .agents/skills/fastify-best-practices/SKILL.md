@@ -1,8 +1,8 @@
 ---
 name: fastify-best-practices
-description: Guides Fastify backend development in Vantage (apps/server): raw-body HMAC webhook gateway, <15ms 202 acknowledgment, tRPC Fastify adapter, Pino structured logging, and graceful lifecycle shutdown.
+description: Guides Fastify backend development in Persona OS (apps/server): raw-body HMAC webhook gateway, <15ms 202 acknowledgment, tRPC Fastify adapter, Pino structured logging, and graceful lifecycle shutdown.
 ---
-# Vantage Fastify Backend Server
+# Persona OS Fastify Backend Server
 
 Enforce high-throughput, secure HTTP handling across `apps/server` using Fastify plugins and lifecycle hooks.
 

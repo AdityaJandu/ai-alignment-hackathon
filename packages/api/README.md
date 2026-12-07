@@ -1,6 +1,6 @@
-# @vantage/api
+# @persona-os/api
 
-Type-safe tRPC v11 API router and procedures for Vantage.
+Type-safe tRPC v11 API router and procedures for Persona OS.
 
 ## Architecture
 - **Six-Rung Procedure Ladder (`init.ts`)**:
@@ -21,8 +21,8 @@ Type-safe tRPC v11 API router and procedures for Vantage.
 ## Testing & Quality
 ```bash
 # Run API test suite (router contracts, ladder checks, error mapping)
-pnpm --filter @vantage/api test
+pnpm --filter @persona-os/api test
 
 # Typecheck router exports
-pnpm --filter @vantage/api typecheck
+pnpm --filter @persona-os/api typecheck
 ```

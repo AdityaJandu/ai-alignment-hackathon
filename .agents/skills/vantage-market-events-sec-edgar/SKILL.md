@@ -2,7 +2,7 @@
 name: vantage-market-events-sec-edgar
 description: Build the News and Market-Event platform: the MarketSourceAdapter contract, SEC EDGAR poller with per-entity watermark checkpoints (a shared 5 req/s limiter is planned), source license registry, three timestamps and reporting lag, creation-time watchlist resolution, per-tenant fan-out, and guarded AI explanations. Use whenever working on external events, watchlists, SEC filings, or news/exchange adapters.
 ---
-# Vantage Market Events and Watchlists
+# Persona OS Market Events and Watchlists
 
 Ingest external regulatory filings (starting with US SEC EDGAR Form 8-K and Form D) and licensed news feeds with creation-time entity resolution, tenant routing, and zero-hallucination templated facts.
 
@@ -16,7 +16,7 @@ Ingest external regulatory filings (starting with US SEC EDGAR Form 8-K and Form
 
 ### 1. Implement the Pluggable `MarketSourceAdapter` Contract
 
-Every external market feed in `packages/market` must output normalized `MarketEventCandidate` objects containing: `source`, `externalEventId`, `eventType`, `title` (`SanitizedText`), `sourceUrl`, `publisherName`, `displayLicense` (`link_only` | `headline_and_own_summary` | `full_text`), `occurredAt`, `publishedAt`, `sourceFirstSeenAt`, and `reportingLagSeconds`. Entities are resolved upstream via `resolveMarketEntityCandidates` (SEC ticker file, GLEIF, deterministic domain candidate) rather than embedded in the event. Adding a new source adapter must require zero changes to `@vantage/core`, `@vantage/ai`, or `@vantage/ui`.
+Every external market feed in `packages/market` must output normalized `MarketEventCandidate` objects containing: `source`, `externalEventId`, `eventType`, `title` (`SanitizedText`), `sourceUrl`, `publisherName`, `displayLicense` (`link_only` | `headline_and_own_summary` | `full_text`), `occurredAt`, `publishedAt`, `sourceFirstSeenAt`, and `reportingLagSeconds`. Entities are resolved upstream via `resolveMarketEntityCandidates` (SEC ticker file, GLEIF, deterministic domain candidate) rather than embedded in the event. Adding a new source adapter must require zero changes to `@persona-os/core`, `@persona-os/ai`, or `@persona-os/ui`.
 
 ### 2. Enforce the Code-Level Source License Registry
 
@@ -24,7 +24,7 @@ Register every external source in the code-level `MARKET_SOURCE_POLICIES` regist
 
 ### 3. Build the Four-Pillar Reliable SEC EDGAR Poller
 
-- Poll per-entity `https://data.sec.gov/submissions/CIK{cik10}.json` for Form `8-K` statutory items (5.02, 1.01, 2.01, 2.02, 8.01) and `Form D`, including amendments (`8-K/A`, `D/A`, badged `[AMENDMENT]`), using User-Agent `VantageIntelligence/1.0 (security@vantage.ai)` (overridable via `SEC_EDGAR_USER_AGENT`).
+- Poll per-entity `https://data.sec.gov/submissions/CIK{cik10}.json` for Form `8-K` statutory items (5.02, 1.01, 2.01, 2.02, 8.01) and `Form D`, including amendments (`8-K/A`, `D/A`, badged `[AMENDMENT]`), using User-Agent `Persona OSIntelligence/1.0 (security@vantage.ai)` (overridable via `SEC_EDGAR_USER_AGENT`).
 - Planned: a shared distributed Upstash Redis token bucket capped at **5 requests per second** across all workers (50% safety buffer under the SEC's 10 req/s ceiling), with exponential backoff and jitter on HTTP 429/5xx/403. Implemented today: per-entity watermark pacing (`next_poll_at` — 20-minute clean cadence, 60 s backlog drain, 5-min-to-6-h exponential backoff on failure).
 - Implement all four reliability safeguards:
   1. High-water mark checkpointing (`global_market_entities.source_watermarks` jsonb, advanced atomically per accession group).
@@ -35,7 +35,7 @@ Register every external source in the code-level `MARKET_SOURCE_POLICIES` regist
 ### 4. Track Three Timestamps, Reporting Lag, and Composite Deduplication
 
 - Persist `occurred_at` (actual event date in filing), `published_at` (SEC acceptance timestamp), and `source_first_seen_at` (with `created_at` as ingest time) on every event.
-- Store `reporting_lag_seconds` (integer, `published_at - occurred_at`; null for news) and display it humanized via `humanizeReportingLag` from `@vantage/shared` on 100% of external alert cards (e.g., `"Filed 3 days after the event"`).
+- Store `reporting_lag_seconds` (integer, `published_at - occurred_at`; null for news) and display it humanized via `humanizeReportingLag` from `@persona-os/shared` on 100% of external alert cards (e.g., `"Filed 3 days after the event"`).
 - Deduplicate on the natural key `(market_entity_id, source, external_event_id)` with `onConflictDoNothing` (SEC external ids are `{accession}:{item}`, so multi-item 8-Ks emit one granular event per item; news external ids are the article URL).
 - Amendments (`8-K/A`, `Form D/A`) keep the base event type and carry an `[AMENDMENT]` title badge rather than firing a duplicate alert. (Planned: parent linking via the `parentAccession` extracted-fact field, which exists but is not yet populated.)
 
@@ -51,7 +51,7 @@ Register every external source in the code-level `MARKET_SOURCE_POLICIES` regist
   - `8-K` Item `5.02` (CEO/Director move) and Items `1.01` / `2.01` (M&A) -> `P1_HIGH` (emergency executive departure -> `P0_CRITICAL`).
   - `Form D` offering `amountMinor >= minFundingAmountMinor` -> `P1_HIGH` (below threshold -> `P2_MEDIUM`).
   - Routine `8-K` Item `2.02` -> `P2_MEDIUM`.
-  - All other news floors at `P4_NOISE`, where the fast classifier decides freely (deterministic floors come from `determineMarketEventFloor` in `@vantage/shared`).
+  - All other news floors at `P4_NOISE`, where the fast classifier decides freely (deterministic floors come from `determineMarketEventFloor` in `@persona-os/shared`).
 - Build the alert card text from a deterministic factual template line plus at most one sentence prefixed `[AI Interpretation]`. Run a post-generation validator asserting every number, dollar figure, date, and entity name in the AI sentence exists verbatim in the source fields; if any token fails validation, drop the AI sentence and show only the factual template line.
 - Preserve public corporate officer and director names in statutory filings while still redacting personal home addresses, phone numbers, emails, and government IDs.
 

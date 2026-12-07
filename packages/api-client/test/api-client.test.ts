@@ -5,7 +5,6 @@ import {
   getApiBaseUrl,
   getQueryClient,
   makeQueryClient,
-  setAuthTokenGetter,
   setClientQueryClient,
   trpcClient,
 } from "../src/index";
@@ -16,7 +15,7 @@ import {
   serverQueryClientOptions,
 } from "../src/server";
 
-describe("@vantage/api-client", () => {
+describe("@persona-os/api-client", () => {
   const originalEnv = { ...process.env };
 
   beforeEach(() => {
@@ -31,7 +30,7 @@ describe("@vantage/api-client", () => {
   describe("getApiBaseUrl", () => {
     it("defaults to localhost:4000 in server environment when no env set", () => {
       delete process.env.INTERNAL_API_URL;
-      delete process.env.EXPO_PUBLIC_API_URL;
+      delete process.env.NEXT_PUBLIC_API_URL;
       expect(getApiBaseUrl()).toBe("http://localhost:4000");
     });
 
@@ -40,28 +39,17 @@ describe("@vantage/api-client", () => {
       expect(getApiBaseUrl()).toBe("http://internal-api.cluster.local:4000");
     });
 
-    it("respects EXPO_PUBLIC_API_URL when INTERNAL_API_URL is unset", () => {
+    it("uses the configured web API URL even with a stale Expo setting", () => {
       delete process.env.INTERNAL_API_URL;
-      process.env.EXPO_PUBLIC_API_URL = "https://api.vantage.sh";
-      expect(getApiBaseUrl()).toBe("https://api.vantage.sh");
-    });
-
-    it("respects EXPO_PUBLIC_API_URL in browser/React Native environment when window is defined", () => {
-      Reflect.set(globalThis, "window", {});
-      try {
-        delete process.env.INTERNAL_API_URL;
-        process.env.EXPO_PUBLIC_API_URL = "http://localhost:4000";
-        expect(getApiBaseUrl()).toBe("http://localhost:4000");
-      } finally {
-        Reflect.deleteProperty(globalThis, "window");
-      }
+      process.env.EXPO_PUBLIC_API_URL = "https://old-api.example.test";
+      process.env.NEXT_PUBLIC_API_URL = "https://api.example.test";
+      expect(getApiBaseUrl()).toBe("https://api.example.test");
     });
 
     it("falls back to empty string in browser when only window is defined", () => {
       Reflect.set(globalThis, "window", {});
       try {
         delete process.env.INTERNAL_API_URL;
-        delete process.env.EXPO_PUBLIC_API_URL;
         delete process.env.NEXT_PUBLIC_API_URL;
         expect(getApiBaseUrl()).toBe("");
       } finally {
@@ -91,7 +79,7 @@ describe("@vantage/api-client", () => {
       return credentials;
     }
 
-    it("omits cookies when there is no DOM, as on React Native", async () => {
+    it("omits cookies when there is no DOM", async () => {
       expect(await captureCredentials()).toBe("omit");
     });
 
@@ -184,26 +172,18 @@ describe("@vantage/api-client", () => {
   });
 
   describe("getQueryClient client environment handling", () => {
-    it("reuses singleton client when navigator.product is ReactNative", () => {
-      const originalDesc = Object.getOwnPropertyDescriptor(globalThis, "navigator");
-      Object.defineProperty(globalThis, "navigator", {
-        value: { product: "ReactNative" },
-        configurable: true,
-      });
+    it("reuses a singleton query client in the browser", () => {
+      vi.stubGlobal("window", {});
       try {
         const client1 = getQueryClient();
         const client2 = getQueryClient();
         expect(client1).toBe(client2);
       } finally {
-        if (originalDesc) {
-          Object.defineProperty(globalThis, "navigator", originalDesc);
-        } else {
-          Reflect.deleteProperty(globalThis, "navigator");
-        }
+        vi.unstubAllGlobals();
       }
     });
 
-    it("recreates client on server when neither window nor ReactNative navigator is present", () => {
+    it("creates a new query client per server request", () => {
       const client1 = getQueryClient();
       const client2 = getQueryClient();
       expect(client1).not.toBe(client2);
@@ -228,25 +208,14 @@ describe("@vantage/api-client", () => {
       expect(parsedUrl.pathname).toBe("/trpc/auth.session");
     });
 
-    it("does not overwrite uppercase Authorization custom header with Bearer token", async () => {
-      setAuthTokenGetter(() => "secret_token_123");
-      const capturedHeaders: Record<string, string> = {};
+    it("forwards explicit authorization headers", async () => {
+      let capturedHeaders = new Headers();
 
       const stubFetch: NonNullable<Parameters<typeof createApiClient>[0]>["fetch"] = (
         _input,
         init,
       ) => {
-        const rawHeaders = init?.headers;
-        if (
-          rawHeaders &&
-          typeof rawHeaders === "object" &&
-          !Array.isArray(rawHeaders) &&
-          !(rawHeaders instanceof Headers)
-        ) {
-          for (const [key, val] of Object.entries(rawHeaders)) {
-            if (typeof val === "string") capturedHeaders[key] = val;
-          }
-        }
+        capturedHeaders = new Headers(init?.headers);
         const body = JSON.stringify([{ result: { data: { json: { user: null } } } }]);
         return Promise.resolve(
           new Response(body, { status: 200, headers: { "content-type": "application/json" } }),
@@ -259,8 +228,7 @@ describe("@vantage/api-client", () => {
       });
 
       await client.auth.session.query();
-      expect(capturedHeaders.Authorization).toBe("CustomKey xyz");
-      expect(capturedHeaders.authorization).toBeUndefined();
+      expect(capturedHeaders.get("authorization")).toBe("CustomKey xyz");
     });
 
     it("allows explicit clientQueryClient injection in client environment", () => {

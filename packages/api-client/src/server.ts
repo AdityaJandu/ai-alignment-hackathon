@@ -1,17 +1,17 @@
 import {
-  defaultShouldDehydrateQuery,
-  QueryClient,
-  type QueryClientConfig,
-} from "@tanstack/react-query";
-import { createTRPCOptionsProxy } from "@trpc/tanstack-react-query";
-import {
   type AppRouter,
   appRouter,
   type CreateTRPCContextOptions,
   createCallerFactory,
   createTRPCContext,
   type SessionWithUser,
-} from "@vantage/api";
+} from "@persona-os/api";
+import {
+  defaultShouldDehydrateQuery,
+  QueryClient,
+  type QueryClientConfig,
+} from "@tanstack/react-query";
+import { createTRPCOptionsProxy } from "@trpc/tanstack-react-query";
 import { cache } from "react";
 
 /**

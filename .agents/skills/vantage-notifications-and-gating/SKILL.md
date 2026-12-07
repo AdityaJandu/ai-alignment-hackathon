@@ -1,12 +1,12 @@
 ---
 name: vantage-notifications-and-gating
-description: Build @vantage/notifications: the decidePush gating matrix, quiet hours in each recipient's IANA timezone, the ACTIVE/ECO presence lease with atomic compare-and-swap, the digest queue and 07:30 morning briefing, and Expo push / email dispatch with retries. Use whenever touching push, digests, quiet hours, sync cadence, shadow mode, or delivery overrides.
+description: Build @persona-os/notifications: the decidePush gating matrix, quiet hours in each recipient's IANA timezone, the ACTIVE/ECO presence lease with atomic compare-and-swap, the digest queue and 07:30 morning briefing, and email dispatch with retries. Use whenever touching push, digests, quiet hours, sync cadence, shadow mode, or delivery overrides.
 ---
-# Vantage Notifications and Gating
+# Persona OS Notifications and Gating
 
 Protect executive attention: `P0_CRITICAL` emergencies break through 24/7, while routine high/medium updates respect local nocturnal quiet hours and presence state.
 
-**Current state (verified):** delivery gating exists today as the pure `computeNotificationScore` scorer (`packages/ai/src/scoring/notification-scorer.ts`) with per-user sensitivity profiles (`QUIET_EXECUTIVE` 82/3 pushes-wk, `BALANCED_LEADER` 68/5, `HANDS_ON_FOUNDER` 50/12, `CUSTOM`), a weekly push budget enforced in SQL (`countImmediatePushesThisWeekSql`), and a top-7 morning briefing read (`get-briefing-summary.ts`). The quiet-hours matrix, presence lease, `ACTIVE`/`ECO` cadence, scheduled 07:30 digest, Expo/Resend dispatch, and delivery overrides below are the designed target — build them against that scorer; do not assume they already run.
+**Current state (verified):** delivery gating exists today as the pure `computeNotificationScore` scorer (`packages/ai/src/scoring/notification-scorer.ts`) with per-user sensitivity profiles (`QUIET_EXECUTIVE` 82/3 pushes-wk, `BALANCED_LEADER` 68/5, `HANDS_ON_FOUNDER` 50/12, `CUSTOM`), a weekly push budget enforced in SQL (`countImmediatePushesThisWeekSql`), and a top-7 morning briefing read (`get-briefing-summary.ts`). The quiet-hours matrix, presence lease, `ACTIVE`/`ECO` cadence, scheduled 07:30 digest, Resend dispatch, and delivery overrides below are the designed target — build them against that scorer; do not assume they already run.
 
 ## When to Use
 
@@ -47,7 +47,7 @@ Allow users to configure rule delivery as `immediate` (default daytime push, qui
 
 ### 6. Ensure Idempotent, Retryable Dispatch
 
-- Dispatch pushes via Expo (APNs/FCM) and email briefings via Resend using an idempotency key per `(signal_id, recipient_user_id, channel)`.
+- Dispatch email briefings via Resend using an idempotency key per `(signal_id, recipient_user_id, channel)`.
 - Retry transient gateway failures with exponential backoff and log delivery status; never drop failed notifications silently.
 - When `shadow_mode: true` is active for a pilot organization, run full ingestion and triage but suppress all outbound push/email dispatch calls.
 

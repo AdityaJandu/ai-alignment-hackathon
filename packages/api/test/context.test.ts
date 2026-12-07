@@ -1,4 +1,4 @@
-import { auth } from "@vantage/auth";
+import { auth } from "@persona-os/auth";
 import { describe, expect, it, vi } from "vitest";
 import { createTRPCContext } from "../src/context";
 
@@ -6,8 +6,8 @@ const mocks = vi.hoisted(() => ({
   getSession: vi.fn(),
 }));
 
-vi.mock("@vantage/auth", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@vantage/auth")>();
+vi.mock("@persona-os/auth", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@persona-os/auth")>();
   return {
     ...actual,
     auth: { api: { getSession: mocks.getSession } },

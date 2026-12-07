@@ -1,5 +1,5 @@
 {
-  "name": "@vantage/api-client",
+  "name": "@persona-os/api-client",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -23,8 +23,8 @@
     "@tanstack/react-query": "^5.104.4",
     "@trpc/client": "^11.19.0",
     "@trpc/tanstack-react-query": "^11.19.0",
-    "@vantage/api": "workspace:*",
-    "@vantage/platform": "workspace:*",
+    "@persona-os/api": "workspace:*",
+    "@persona-os/platform": "workspace:*",
     "react": "19.3.0",
     "superjson": "^2.2.6"
   }

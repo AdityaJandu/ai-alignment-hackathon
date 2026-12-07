@@ -4,8 +4,8 @@ const authMocks = vi.hoisted(() => ({
   getSession: vi.fn<() => Promise<unknown>>().mockResolvedValue(null),
 }));
 
-vi.mock("@vantage/auth", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@vantage/auth")>();
+vi.mock("@persona-os/auth", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@persona-os/auth")>();
   return {
     ...actual,
     getSession: authMocks.getSession,

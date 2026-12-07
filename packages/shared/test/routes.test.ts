@@ -11,7 +11,7 @@ const guest: SessionGuardInput = { user: null };
 const member: SessionGuardInput = { user: { id: "usr_1" } };
 
 describe("shared route table", () => {
-  it("serves the same paths on web and mobile", () => {
+  it("defines the public URL paths", () => {
     expect(ROUTES.signIn).toBe("/sign-in");
     expect(ROUTES.signUp).toBe("/sign-up");
     expect(ROUTES.home).toBe("/");

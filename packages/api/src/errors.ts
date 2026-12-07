@@ -1,5 +1,5 @@
+import { type AppError, type AppErrorKind, isAppError } from "@persona-os/platform";
 import { TRPCError } from "@trpc/server";
-import { type AppError, type AppErrorKind, isAppError } from "@vantage/platform";
 
 /**
  * Transport-side mapping from application errors to tRPC protocol errors.

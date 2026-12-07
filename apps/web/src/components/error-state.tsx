@@ -3,7 +3,7 @@
 /**
  * Visual error state component for query and mutation failures.
  *
- * Normalizes caught errors via `@vantage/shared`'s `parseAppError` into a user-friendly
+ * Normalizes caught errors via `@persona-os/shared`'s `parseAppError` into a user-friendly
  * card with error code classification, contextual icon, and a conditional retry action
  * if the error is marked retryable.
  */

@@ -52,7 +52,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Check Drizzle migration metadata
-        run: pnpm --filter @vantage/db exec drizzle-kit check
+        run: pnpm --filter @persona-os/db exec drizzle-kit check
 
       - name: Typecheck
         run: pnpm typecheck
@@ -151,13 +151,13 @@ jobs:
           } >> "$GITHUB_ENV"
 
       - name: Apply migrations to the fresh CI database
-        run: pnpm --filter @vantage/db migrate
+        run: pnpm --filter @persona-os/db migrate
 
       - name: Test PostgreSQL RLS isolation
         run: pnpm test:rls
 
       - name: Test live market correlations and Market Hub E2E
-        run: pnpm --filter @vantage/core test:correlations
+        run: pnpm --filter @persona-os/core test:correlations
 
       - name: Delete temporary Neon branch
         if: ${{ always() && steps.neon.outputs.branch_id != '' }}

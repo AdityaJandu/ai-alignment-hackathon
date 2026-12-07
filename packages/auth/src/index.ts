@@ -1,8 +1,8 @@
-import { db } from "@vantage/db";
+import { db } from "@persona-os/db";
 import {
   invalidateCacheGroup,
   isRedisConfigured,
-} from "@vantage/platform";
+} from "@persona-os/platform";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { bearer } from "better-auth/plugins";
@@ -65,15 +65,13 @@ const RFC1918_172_ORIGINS = Array.from(
   (_, index) => `http://172.${16 + index}.*.*:*`,
 );
 
-// Localhost, Android emulator, RFC 1918 LAN, and Expo Go origins restricted to non-production
+// Localhost and RFC 1918 LAN origins are available in development.
 const DEV_ORIGINS = [
   "http://localhost:*",
   "http://127.0.0.1:*",
-  "http://10.0.2.2:*",
   "http://192.168.*.*:*",
   "http://10.*.*.*:*",
   ...RFC1918_172_ORIGINS,
-  "exp://*",
 ];
 
 // Parse comma-separated additional origins from environment configuration
@@ -85,13 +83,12 @@ const envOrigins = process.env.TRUSTED_ORIGINS
 
 /**
  * Exact-match origin check sharing the policy Better Auth's `trustedOrigins` encodes as globs:
- * configured origins always pass; localhost, LAN and Expo origins pass only outside production.
+ * configured origins always pass, while localhost and LAN are allowed outside production.
  * The Fastify CORS layer uses it so credentialed cross-origin access is never reflected to an
  * arbitrary website. Keep both lists aligned when one changes.
  */
 export function isTrustedRequestOrigin(origin: string): boolean {
   if (envOrigins.includes(origin)) return true;
-  if (origin.startsWith("vantage://") || origin.startsWith("flyon://") || origin.startsWith("exp://")) return true;
   if (env.isProd) return false;
   return (
     /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin) ||
@@ -111,7 +108,7 @@ const baseAuth = betterAuth({
   }),
   secret: env.secret,
   baseURL: env.baseURL,
-  trustedOrigins: ["vantage://*", "flyon://*", ...(env.isProd ? [] : DEV_ORIGINS), ...envOrigins],
+  trustedOrigins: [...(env.isProd ? [] : DEV_ORIGINS), ...envOrigins],
   emailAndPassword: {
     enabled: true,
   },
@@ -201,7 +198,7 @@ export const auth = new Proxy(baseAuth, {
 
 export type Auth = typeof auth;
 // Re-exported so downstream packages can type-narrow Better Auth refusals without depending on
-// better-auth itself (pnpm strict node_modules hides it outside @vantage/auth).
+// better-auth itself (pnpm strict node_modules hides it outside @persona-os/auth).
 export { APIError } from "better-auth/api";
 export { toNextJsHandler } from "better-auth/next-js";
 export { toNodeHandler } from "better-auth/node";

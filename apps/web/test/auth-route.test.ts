@@ -4,7 +4,7 @@ const mocks = vi.hoisted(() => ({
   authHandler: vi.fn(),
 }));
 
-vi.mock("@vantage/auth", () => ({
+vi.mock("@persona-os/auth", () => ({
   auth: {
     handler: mocks.authHandler,
   },

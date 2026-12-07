@@ -1,10 +1,10 @@
-import type { QueryClient } from "@tanstack/react-query";
 import {
   createServerCaller,
   createServerTrpc,
   getServerQueryClient,
-} from "@vantage/api-client/server";
-import type { Session } from "@vantage/auth";
+} from "@persona-os/api-client/server";
+import type { Session } from "@persona-os/auth";
+import type { QueryClient } from "@tanstack/react-query";
 import { headers } from "next/headers";
 import { getSession } from "./auth-server";
 import { firePrefetch } from "./live-query";

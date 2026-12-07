@@ -2,11 +2,6 @@ import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth-server";
 import { resolveProtectedRouteGuard } from "@/lib/route-guards";
 
-export const metadata = {
-  title: "Fly On",
-  description: "Peer-to-peer express corridor for electronics",
-};
-
 export default async function HomePage() {
   const session = await getSession();
 

@@ -6,8 +6,8 @@ const mocks = vi.hoisted(() => ({
   betterAuthHandler: vi.fn(),
 }));
 
-vi.mock("@vantage/platform", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@vantage/platform")>()),
+vi.mock("@persona-os/platform", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@persona-os/platform")>()),
   isRedisConfigured: true,
   invalidateCacheGroup: mocks.invalidateCacheGroup,
 }));
@@ -25,7 +25,7 @@ import {
 } from "../src/index";
 import { LEGACY_SESSION_KEY_PREFIX, sessionCacheKey } from "../src/session";
 
-describe("@vantage/auth cachedHandler proxy", () => {
+describe("@persona-os/auth cachedHandler proxy", () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });

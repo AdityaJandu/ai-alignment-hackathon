@@ -91,7 +91,7 @@ function readTrpcMessage(error: unknown): string | undefined {
 }
 
 /**
- * Universal error classifier for tRPC, HTTP, and runtime errors across Web and Mobile.
+ * Classifies tRPC, HTTP, and runtime errors.
  */
 export function parseAppError(error: unknown): ParsedAppError {
   if (!error) {

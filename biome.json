@@ -10,13 +10,11 @@
       "!**/node_modules",
       "!**/.next",
       "!**/dist",
-      "!**/.expo",
       "!**/drizzle",
       "!**/public",
       "!**/docs/architecture",
       "!**/tw-animate.css",
-      "!**/packages/ui/src/components/ui",
-      "!**/apps/mobile/src/components/ui"
+      "!**/packages/ui/src/components/ui"
     ]
   },
   "formatter": {

@@ -1,4 +1,4 @@
-import { getSession } from "@vantage/auth";
+import { getSession } from "@persona-os/auth";
 import { mapAppErrors } from "../errors";
 import { createTRPCRouter, protectedProcedure, publicProcedure } from "../init";
 
@@ -29,7 +29,7 @@ export const authRouter = createTRPCRouter({
   ),
 
   /**
-   * Primary viewer bootstrap query for web and mobile clients.
+   * Primary viewer bootstrap query for the web client.
    * Returns user profile and active session in a single round-trip.
    */
   viewer: publicProcedure.query(({ ctx }) =>

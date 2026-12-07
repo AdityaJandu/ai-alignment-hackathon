@@ -1,7 +1,7 @@
 # Integration persistence
 
-Signal pipeline consumers must import these exact names from `@vantage/db` or
-`@vantage/db/schema`:
+Signal pipeline consumers must import these exact names from `@persona-os/db` or
+`@persona-os/db/schema`:
 
 ```ts
 import {
@@ -15,7 +15,7 @@ import {
   dealStageHistory,
   signals,
   notificationPreferences,
-} from "@vantage/db";
+} from "@persona-os/db";
 ```
 
 ## Fields and mapping
@@ -90,7 +90,7 @@ its other direct table privileges are revoked. No mutation triggers are installe
 so organization deletion still cascades to history. Privileged maintenance roles
 remain responsible for honoring history immutability outside application access.
 
-`rowCount` is exported from `@vantage/db` as `SQL<number>` (`count(*)::integer`)
+`rowCount` is exported from `@persona-os/db` as `SQL<number>` (`count(*)::integer`)
 for aggregate record counts without importing Drizzle in consumers.
 
 Existing `entities`, `deals`, and physical `deal_stage_history` data are unchanged.
@@ -111,6 +111,6 @@ All custom SQL expressions reside exclusively in `packages/db/src/sql-helpers.ts
 - `claimDueMarketEntitiesSql`: Claims due entities using `FOR UPDATE SKIP LOCKED` with a 5-minute lease and confirmed-watcher filter.
 - `marketEventEffectiveTimestampSql`: Computes `COALESCE(publishedAt, sourceFirstSeenAt, occurredAt, createdAt)` for deterministic event ordering before pagination.
 
-Run `pnpm --filter @vantage/db test` and `pnpm --filter @vantage/db typecheck`.
-Generate SQL with `pnpm --filter @vantage/db db:generate`; review and apply only
-to a confirmed safe target with `pnpm --filter @vantage/db migrate`.
+Run `pnpm --filter @persona-os/db test` and `pnpm --filter @persona-os/db typecheck`.
+Generate SQL with `pnpm --filter @persona-os/db db:generate`; review and apply only
+to a confirmed safe target with `pnpm --filter @persona-os/db migrate`.

@@ -5,7 +5,7 @@
  * `authClient` talks to the cookie-backed `/api/auth` handler; session reads go through
  * the hydrated `auth.viewer` query so the client never refetches identity separately.
  */
-import { authClient, signIn, signUp } from "@vantage/auth/client";
+import { authClient, signIn, signUp } from "@persona-os/auth/client";
 import { runSignOut } from "./sign-out";
 import {
   getQueryClient,

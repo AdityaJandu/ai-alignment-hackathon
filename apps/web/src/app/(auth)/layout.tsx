@@ -16,7 +16,7 @@ export default function AuthGroupLayout({ children }: { children: React.ReactNod
             className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full border-primary/30 bg-primary/10 text-primary text-xs font-mono font-medium"
           >
             <ShieldCheck className="size-3.5" />
-            <span>Vantage Intelligence Platform</span>
+            <span>Persona OS</span>
           </Badge>
         </div>
         {children}

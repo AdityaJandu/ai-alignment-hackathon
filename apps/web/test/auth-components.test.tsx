@@ -19,7 +19,7 @@ const trpcMock = vi.hoisted((): { viewerData: ViewerFixture } => ({
   },
 }));
 
-vi.mock("@vantage/api-client", async () => {
+vi.mock("@persona-os/api-client", async () => {
   const actual =
     await vi.importActual<typeof import("@tanstack/react-query")>("@tanstack/react-query");
   return {
@@ -40,7 +40,7 @@ vi.mock("@vantage/api-client", async () => {
   };
 });
 
-vi.mock("@vantage/auth/client", () => ({
+vi.mock("@persona-os/auth/client", () => ({
   authClient: {
     signOut: vi.fn(),
   },
@@ -73,7 +73,7 @@ describe("Web Auth UI Components", () => {
 
     it("renders user information when authenticated", () => {
       trpcMock.viewerData = {
-        user: { id: "u-1", name: "CEO Alice", email: "alice@vantage.sh" },
+        user: { id: "u-1", name: "CEO Alice", email: "alice@example.test" },
         session: { activeOrganizationId: "org-alpha" },
         activeOrg: { id: "org-alpha", name: "Alpha Corp", slug: "alpha" },
         organizations: [{ id: "org-alpha", name: "Alpha Corp", slug: "alpha" }],
@@ -85,13 +85,13 @@ describe("Web Auth UI Components", () => {
 
     it("renders user email when name is not provided", () => {
       trpcMock.viewerData = {
-        user: { id: "u-2", email: "bob@vantage.sh" },
+        user: { id: "u-2", email: "bob@example.test" },
         session: { activeOrganizationId: null },
         activeOrg: null,
         organizations: [],
       };
       const html = renderWithClient(<UserMenu />);
-      expect(html).toContain("bob@vantage.sh");
+      expect(html).toContain("bob@example.test");
       expect(html).not.toContain("Alpha Corp");
     });
   });

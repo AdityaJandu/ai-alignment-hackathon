@@ -1,6 +1,6 @@
-# @vantage/shared
+# @persona-os/shared
 
-Universal cross-cutting schemas, contracts, and primitives shared across all Vantage apps and packages.
+Universal cross-cutting schemas, contracts, and primitives shared across all Persona OS apps and packages.
 
 ## Core Contracts
 - **Priority Tiers (`src/contracts/priority.ts`)**: The canonical five-tier classification schema:
@@ -14,6 +14,6 @@ Universal cross-cutting schemas, contracts, and primitives shared across all Van
 
 ## Testing
 ```bash
-pnpm --filter @vantage/shared test
-pnpm --filter @vantage/shared typecheck
+pnpm --filter @persona-os/shared test
+pnpm --filter @persona-os/shared typecheck
 ```

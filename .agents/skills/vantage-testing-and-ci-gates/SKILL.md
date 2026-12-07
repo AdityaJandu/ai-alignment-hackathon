@@ -1,8 +1,8 @@
 ---
 name: vantage-testing-and-ci-gates
-description: Write Vitest suites and CI gates for Vantage invariants: multi-tenant RLS isolation matrix, tRPC role ladder, webhook tamper/replay/idempotency, fault injection, prompt-injection red-team, rate-limit concurrency, golden validator tests, and latency benchmarks. Use whenever a change touches tenant data, ingestion, AI triage, notifications, or currency.
+description: Write Vitest suites and CI gates for Persona OS invariants: multi-tenant RLS isolation matrix, tRPC role ladder, webhook tamper/replay/idempotency, fault injection, prompt-injection red-team, rate-limit concurrency, golden validator tests, and latency benchmarks. Use whenever a change touches tenant data, ingestion, AI triage, notifications, or currency.
 ---
-# Vantage Testing and CI Gates
+# Persona OS Testing and CI Gates
 
 Turn architectural invariants into repeatable Vitest tests so tenant isolation, security, and data integrity never regress.
 
@@ -16,7 +16,7 @@ Turn architectural invariants into repeatable Vitest tests so tenant isolation, 
 
 ### 1. Choose the Right Test Level
 
-- **Pure unit tests** for `@vantage/core`, `decidePush`, rule evaluators, money math, and token/explanation validators. Use lightweight fakes for ports and always inject a deterministic clock rather than calling `Date.now()` directly.
+- **Pure unit tests** for `@persona-os/core`, `decidePush`, rule evaluators, money math, and token/explanation validators. Use lightweight fakes for ports and always inject a deterministic clock rather than calling `Date.now()` directly.
 - **Integration tests** against PostgreSQL for Row-Level Security (RLS), canonical upserts, `canonical_deal_stage_history`, and append-only privileges. Connect as the non-owner `app_user` role—never as a superuser or a role with `BYPASSRLS`, which silently bypasses RLS policies.
 
 ### 2. Multi-Tenant RLS Isolation Matrix

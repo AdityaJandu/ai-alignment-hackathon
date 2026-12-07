@@ -1,5 +1,5 @@
 {
-  "name": "@vantage/api",
+  "name": "@persona-os/api",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -18,11 +18,11 @@
   },
   "dependencies": {
     "@trpc/server": "^11.19.0",
-    "@vantage/auth": "workspace:*",
-    "@vantage/core": "workspace:*",
-    "@vantage/db": "workspace:*",
-    "@vantage/platform": "workspace:*",
-    "@vantage/shared": "workspace:*",
+    "@persona-os/auth": "workspace:*",
+    "@persona-os/core": "workspace:*",
+    "@persona-os/db": "workspace:*",
+    "@persona-os/platform": "workspace:*",
+    "@persona-os/shared": "workspace:*",
     "superjson": "^2.2.6",
     "zod": "^4.6.7"
   }

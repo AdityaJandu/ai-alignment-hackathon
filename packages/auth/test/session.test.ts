@@ -12,8 +12,8 @@ const mocks = vi.hoisted(() => ({
   invalidateSessionCache: vi.fn(),
 }));
 
-vi.mock("@vantage/platform", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@vantage/platform")>()),
+vi.mock("@persona-os/platform", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@persona-os/platform")>()),
   isRedisConfigured: true,
   getCachedData: mocks.getCachedData,
   setCachedData: mocks.setCachedData,
@@ -59,7 +59,7 @@ function betterAuthSession(userId = "user-1") {
   };
 }
 
-describe("@vantage/auth getSession", () => {
+describe("@persona-os/auth getSession", () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });

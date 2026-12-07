@@ -1,8 +1,8 @@
 ---
 name: vantage-observability-and-reliability
-description: Add trace_id propagation, structured logging, dead-letter queue handling, durable outbox processing, idempotent processing, connection-health telemetry, and source freshness indicators in Vantage. Use when building or debugging webhooks, ingestion workers, background jobs, health banners, or ops alerts.
+description: Add trace_id propagation, structured logging, dead-letter queue handling, durable outbox processing, idempotent processing, connection-health telemetry, and source freshness indicators in Persona OS. Use when building or debugging webhooks, ingestion workers, background jobs, health banners, or ops alerts.
 ---
-# Vantage Observability and Reliability
+# Persona OS Observability and Reliability
 
 Ensure zero silent failures: every webhook, background sync, normalizer error, or stalled feed must leave an observable trace and recover cleanly.
 
@@ -20,7 +20,7 @@ Generate a `traceId` at the HTTP/webhook gateway, return it in the `HTTP 202 Acc
 
 ### 2. Checkpointed, Per-Tenant Durable Jobs
 
-Vantage has no external job framework; durable work runs through the Postgres `webhook_outbox` (`packages/core/src/use-cases/integrations/webhook-outbox.ts`) and the market micro-batch worker (`apps/server/src/market-worker.ts`):
+Persona OS has no external job framework; durable work runs through the Postgres `webhook_outbox` (`packages/core/src/use-cases/integrations/webhook-outbox.ts`) and the market micro-batch worker (`apps/server/src/market-worker.ts`):
 
 - Outbox claims use `FOR UPDATE SKIP LOCKED` with a 300s lease, per-connection fairness, exponential backoff, and parking at `status: "failed"` after the retry budget (5 attempts), so a crashed worker's deliveries recover and one tenant's backlog never starves other tenants.
 - The market worker runs single-flight (overlapping ticks are skipped) and claims at most 3 entities per tick.

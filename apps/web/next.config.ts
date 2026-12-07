@@ -2,7 +2,7 @@ import type { NextConfig } from "next";
 import { PHASE_PRODUCTION_BUILD } from "next/constants";
 
 /**
- * Next.js configuration for the Vantage Web Dashboard.
+ * Next.js configuration for the Persona OS Web Dashboard.
  * Injects safe build-time dummy values during `next build` page collection
  * so missing CI secrets do not abort static analysis, while preserving
  * strict runtime validation in production.
@@ -17,7 +17,7 @@ const config = (phase: string): NextConfig => {
   }
 
   return {
-    transpilePackages: ["@vantage/shared", "@vantage/api-client"],
+    transpilePackages: ["@persona-os/shared", "@persona-os/api-client"],
     turbopack: {
       rules: {
         "*.css": {

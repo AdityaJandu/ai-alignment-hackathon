@@ -1,6 +1,6 @@
-# @vantage/core
+# @persona-os/core
 
-Pure domain business logic and use cases for Vantage. Completely framework-free (no HTTP, Next.js, or tRPC transport dependencies).
+Pure domain business logic and use cases for Persona OS. Completely framework-free (no HTTP, Next.js, or tRPC transport dependencies).
 
 ## Use Cases
 - **Signals Feed (`src/use-cases/get-signals-feed.ts`)**: Retrieves prioritized signal stream (`P0_CRITICAL` through `P4_NOISE`) with role-based visibility and cursor pagination.
@@ -23,6 +23,6 @@ All use cases throw domain `AppError` (`AppError.badRequest`, `AppError.notFound
 
 ## Testing
 ```bash
-pnpm --filter @vantage/core test
-pnpm --filter @vantage/core typecheck
+pnpm --filter @persona-os/core test
+pnpm --filter @persona-os/core typecheck
 ```

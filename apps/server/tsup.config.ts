@@ -5,5 +5,5 @@ export default defineConfig({
   format: ["esm"],
   target: "esnext",
   clean: true,
-  noExternal: [/^@vantage\//],
+  noExternal: [/^@persona-os\//],
 });

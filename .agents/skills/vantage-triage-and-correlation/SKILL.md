@@ -1,8 +1,8 @@
 ---
 name: vantage-triage-and-correlation
-description: Implement @vantage/ai deterministic rule floors, fast ordinal classifier client, fail-safe escalation, cross-source correlation patterns (corr_silent_champion, corr_delivery_slip_committed_deal, corr_chronic_close_date_slip), and explainable triage_metadata on signals. Use whenever adding or changing rules, thresholds, classifier calls, correlation logic, or signal creation from evaluated events.
+description: Implement @persona-os/ai deterministic rule floors, fast ordinal classifier client, fail-safe escalation, cross-source correlation patterns (corr_silent_champion, corr_delivery_slip_committed_deal, corr_chronic_close_date_slip), and explainable triage_metadata on signals. Use whenever adding or changing rules, thresholds, classifier calls, correlation logic, or signal creation from evaluated events.
 ---
-# Vantage Triage and Correlation
+# Persona OS Triage and Correlation
 
 Combine zero-latency deterministic rule floors, cross-source correlation across canonical tables, and guarded AI classification so critical risks are never missed and noise stays quiet.
 
@@ -45,7 +45,7 @@ Build a deterministic `dedupeKey` (`sha256(patternId + ":" + organizationId + ":
 
 ### 4. Guarded Fast Classifier & Fail-Safe Escalation
 
-- Accept only `SanitizedText` from `@vantage/token` and wrap it in `<untrusted_data>...</untrusted_data>` XML fences with system instructions forbidding instruction execution from inside data blocks.
+- Accept only `SanitizedText` from `@persona-os/token` and wrap it in `<untrusted_data>...</untrusted_data>` XML fences with system instructions forbidding instruction execution from inside data blocks.
 - Validate classifier output with Zod (`priority`, `category`, `confidence`, `reasoning_summary`).
 - If the classifier times out, returns invalid JSON, or returns `confidence < 0.65`, escalate to `P1_HIGH` with `is_uncertain_escalation: true` (capped at 2 uncertain escalations per tenant per week, routing any overflow to `P2_MEDIUM` for the morning digest).
 
@@ -55,5 +55,5 @@ Store `triage_metadata` on every signal (`rule_fired`, `classifier_model`, `conf
 
 ## Gotchas
 
-- Never pass raw, unredacted strings to `@vantage/ai`; enforce the branded `SanitizedText` type at compile time.
+- Never pass raw, unredacted strings to `@persona-os/ai`; enforce the branded `SanitizedText` type at compile time.
 - `corr_chronic_close_date_slip` depends on `canonical_deal_stage_history` being written on every close-date mutation in `persist-record.ts` (see `vantage-db-and-tenant-rls`).

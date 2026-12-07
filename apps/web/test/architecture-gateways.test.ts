@@ -6,11 +6,11 @@ const SRC = path.resolve(import.meta.dirname, "../src");
 
 /** External packages that must be reached only through a gateway module. */
 const WRAPPED = new Set([
-  "@vantage/api-client",
-  "@vantage/api-client/server",
-  "@vantage/auth",
-  "@vantage/auth/client",
-  "@vantage/shared",
+  "@persona-os/api-client",
+  "@persona-os/api-client/server",
+  "@persona-os/auth",
+  "@persona-os/auth/client",
+  "@persona-os/shared",
   "@tanstack/react-query",
   "react-error-boundary",
 ]);
@@ -68,8 +68,8 @@ describe("apps/web external package gateway rule", () => {
       .flatMap((file) => wrappedSpecifiers(file))
       .sort();
 
-    expect(gatewayUsage).toContain("@vantage/api-client");
-    expect(gatewayUsage).toContain("@vantage/auth");
+    expect(gatewayUsage).toContain("@persona-os/api-client");
+    expect(gatewayUsage).toContain("@persona-os/auth");
     expect(new Set(gatewayUsage).size).toBeGreaterThan(2);
   });
 });

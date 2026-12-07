@@ -1,8 +1,8 @@
 ---
 name: vantage-pilot-measurement
-description: Build feedback capture, shadow mode, the historical backtest harness, and the executive wins log for Vantage design-partner pilots. Use when adding feedback buttons, shadow_mode, backtest tooling, precision/recall reporting, or pilot controls.
+description: Build feedback capture, shadow mode, the historical backtest harness, and the executive wins log for Persona OS design-partner pilots. Use when adding feedback buttons, shadow_mode, backtest tooling, precision/recall reporting, or pilot controls.
 ---
-# Vantage Pilot Measurement
+# Persona OS Pilot Measurement
 
 Measure alert precision, critical-event recall, and detection lead time on real tenant data so pilot value is proven empirically.
 
@@ -24,7 +24,7 @@ Planned (no `shadow_mode` column exists yet). When an organization has `shadow_m
 
 - Run the full ingestion, normalization, token scrubbing, deterministic floor, and correlation pipeline normally and write signals to the database.
 - Suppress all outbound push notifications and emails (`decidePush` logs the intended action to a shadow comparison audit log without dispatching).
-- Generate a comparison summary showing the exact timestamp Vantage flagged each risk versus when the customer's team manually escalated it.
+- Generate a comparison summary showing the exact timestamp Persona OS flagged each risk versus when the customer's team manually escalated it.
 
 ### 3. Build a Reproducible Historical Backtest Harness
 
@@ -43,5 +43,5 @@ Planned. Support an optional per-tenant pilot flag that holds outbound `P0_CRITI
 
 ## Gotchas
 
-- Verify with a test spy that `shadow_mode: true` makes zero calls to Expo push or Resend email clients.
+- Verify with a test spy that `shadow_mode: true` makes zero calls to Resend email clients.
 - Never hardcode unmeasured precision or recall numbers in customer-facing UI templates.

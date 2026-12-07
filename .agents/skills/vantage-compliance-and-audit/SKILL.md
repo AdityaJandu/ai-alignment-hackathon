@@ -1,10 +1,10 @@
 ---
 name: vantage-compliance-and-audit
-description: Implement compliance operations for Vantage: append-only audit_logs, right-to-erasure cascade with crypto-shredding, tiered retention purge, vendor subprocessor ledger, secret-safe logging, and claims discipline for customer-facing text. Use whenever touching audit logs, erasure, retention, database role privileges, logging config, or product/marketing copy.
+description: Implement compliance operations for Persona OS: append-only audit_logs, right-to-erasure cascade with crypto-shredding, tiered retention purge, vendor subprocessor ledger, secret-safe logging, and claims discipline for customer-facing text. Use whenever touching audit logs, erasure, retention, database role privileges, logging config, or product/marketing copy.
 ---
-# Vantage Compliance and Audit
+# Persona OS Compliance and Audit
 
-Maintain Vantage's defensive privacy, auditability, and claims posture. Describe privacy controls accurately as engineering safeguards, never as a formal legal certification.
+Maintain Persona OS's defensive privacy, auditability, and claims posture. Describe privacy controls accurately as engineering safeguards, never as a formal legal certification.
 
 ## When to Use
 
@@ -53,7 +53,7 @@ Maintain `docs/compliance/vendor-subprocessors.md` (planned; not yet created) li
 
 - **Never write unmeasured or exaggerated claims:** Do not use phrases like `"zero hallucination"`, `"99% of noise filtered"`, `"saves 45 minutes a day"`, or `"before it hits the news"` (for statutory filings).
 - **Use verifiable factual statements:** Write `"every alert links to its source record"`, `"statutory filings display exact reporting lag"`, and cite only measured precision and recall numbers from completed backtests.
-- **Company-level framing:** Always position Vantage as a business-risk early-warning service for company leaders—never as employee surveillance or individual productivity tracking.
+- **Company-level framing:** Always position Persona OS as a business-risk early-warning service for company leaders—never as employee surveillance or individual productivity tracking.
 
 ## Gotchas
 

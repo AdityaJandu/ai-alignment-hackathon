@@ -1,8 +1,8 @@
 ---
 name: vantage-mode-b-grounded-answers
-description: Implement Mode B conversational analysis for Vantage: the two-speed intent router, zero-external-call role modules over canonical data, mandatory source citations, the exact "I don't have data for that" fallback, and the programmatic number/entity validator. Use when working on follow-up questions, chat, or grounded answers.
+description: Implement Mode B conversational analysis for Persona OS: the two-speed intent router, zero-external-call role modules over canonical data, mandatory source citations, the exact "I don't have data for that" fallback, and the programmatic number/entity validator. Use when working on follow-up questions, chat, or grounded answers.
 ---
-# Vantage Mode B: Grounded Answers
+# Persona OS Mode B: Grounded Answers
 
 Answer executive follow-up questions strictly from cited records already normalized in the tenant's database and cached on-demand transcripts.
 
@@ -16,14 +16,14 @@ Answer executive follow-up questions strictly from cited records already normali
 
 ### 1. Route Intent in Under 100 ms
 
-Use a fast intent router to extract the target functional domains (`GTM`, `SALES_OFFICER`, `ENGINEERING_CTO`, `FINANCE_CFO`, `MARKET_INTEL` — the `SKILL_DOMAINS` enum in `@vantage/shared`), temporal window, and entity filters from the executive's question.
+Use a fast intent router to extract the target functional domains (`GTM`, `SALES_OFFICER`, `ENGINEERING_CTO`, `FINANCE_CFO`, `MARKET_INTEL` — the `SKILL_DOMAINS` enum in `@persona-os/shared`), temporal window, and entity filters from the executive's question.
 
 ### 2. Execute Role Modules with Zero Live SaaS API Calls
 
 Run the selected domain query modules in parallel inside `withTenant(db, ctx, tx)` over normalized tables (`canonical_entities`, `canonical_deals`, `canonical_deal_stage_history`, `canonical_contacts`, `canonical_communications`, `canonical_delivery_items`, `signals`, and `global_market_events`):
 
 - Make **zero** live outbound REST/GraphQL calls to Salesforce, HubSpot, Slack, or Linear during question answering.
-- If a question specifically references a Gong call, fetch that single call's transcript on demand via `fetchGongTranscript` (backed by the 5-minute Upstash Redis cache and `@vantage/token` scrubber).
+- If a question specifically references a Gong call, fetch that single call's transcript on demand via `fetchGongTranscript` (backed by the 5-minute Upstash Redis cache and `@persona-os/token` scrubber).
 - Always apply the `visibleTo(user)` SQL filter so `confidential` and `restricted` signals are never revealed to non-executive roles.
 
 ### 3. Enforce Mandatory Source Citations and the Strict Fallback

@@ -1,5 +1,5 @@
-import * as apiClient from "@vantage/api-client";
-import * as sharedPkg from "@vantage/shared";
+import * as apiClient from "@persona-os/api-client";
+import * as sharedPkg from "@persona-os/shared";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { Button } from "@/components/ui/button";

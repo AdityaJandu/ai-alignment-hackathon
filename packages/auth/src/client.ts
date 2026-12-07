@@ -17,43 +17,11 @@ const browserOrigin = typeof locationOrigin === "string" ? locationOrigin : unde
 
 const hasDom = typeof Reflect.get(globalThis, "document") !== "undefined";
 
-let authTokenGetter: (() => string | null | Promise<string | null>) | undefined;
-
-/**
- * Registers a token provider for non-browser platforms (such as Expo React Native)
- * that persist authentication tokens in native secure storage rather than cookies.
- *
- * @param getter - Async or sync callback returning the stored bearer token string.
- */
-export function setAuthTokenGetter(getter: () => string | null | Promise<string | null>) {
-  authTokenGetter = getter;
-}
-
-/**
- * Universal Better Auth client instance for Web and Mobile React applications.
- * Resolves API URL based on runtime environment (Expo, Next.js, or browser origin)
- * and attaches Bearer authorization headers when a token getter is registered.
- */
+/** Better Auth client for the web app's cookie-backed session. */
 export const authClient = createAuthClient({
-  baseURL:
-    process.env.EXPO_PUBLIC_API_URL ??
-    process.env.NEXT_PUBLIC_API_URL ??
-    browserOrigin ??
-    "http://localhost:4000",
+  baseURL: process.env.NEXT_PUBLIC_API_URL ?? browserOrigin ?? "http://localhost:4000",
   fetchOptions: {
-    /**
-     * Without a DOM the client is React Native, whose session lives in secure storage as a bearer
-     * token. Best-effort: React Native has historically listed `omit` as unreliable, so this only
-     * lowers the odds of a sign-in cookie outliving sign-out.
-     */
     credentials: hasDom ? "include" : "omit",
-    auth: {
-      type: "Bearer",
-      token: async () => {
-        const token = authTokenGetter ? await authTokenGetter() : undefined;
-        return token ?? undefined;
-      },
-    },
   },
 });
 

@@ -6,9 +6,9 @@ import {
   type CreateTRPCContextOptions,
   createTRPCContext,
   fastifyTRPCPlugin,
-} from "@vantage/api";
-import { auth, isTrustedRequestOrigin, toHeaders } from "@vantage/auth";
-import { authRateLimit } from "@vantage/platform";
+} from "@persona-os/api";
+import { auth, isTrustedRequestOrigin, toHeaders } from "@persona-os/auth";
+import { authRateLimit } from "@persona-os/platform";
 import Fastify, { type FastifyInstance } from "fastify";
 
 /** Options configuring Fastify server logging and diagnostics. */

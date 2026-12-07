@@ -1,10 +1,10 @@
 ---
 name: vantage-ingestion-and-ai-pipeline
-description: Build and maintain Nango SaaS integrations, Fastify webhook verification, unified @upstash/redis caching, @vantage/token PII scrubbing, durable Postgres outbox workers, and @vantage/ai triage rules. Use when working on webhooks, syncs, Redis, token redaction, background queues, or AI signal evaluation.
+description: Build and maintain Nango SaaS integrations, Fastify webhook verification, unified @upstash/redis caching, @persona-os/token PII scrubbing, durable Postgres outbox workers, and @persona-os/ai triage rules. Use when working on webhooks, syncs, Redis, token redaction, background queues, or AI signal evaluation.
 ---
-# Vantage Ingestion and AI Pipeline
+# Persona OS Ingestion and AI Pipeline
 
-Orchestrate secure third-party SaaS ingestion via Nango, unified @upstash/redis caching, edge PII scrubbing in `@vantage/token`, durable background jobs, and guarded risk triage in `@vantage/ai`.
+Orchestrate secure third-party SaaS ingestion via Nango, unified @upstash/redis caching, edge PII scrubbing in `@persona-os/token`, durable background jobs, and guarded risk triage in `@persona-os/ai`.
 
 ## When to Use
 
@@ -39,24 +39,24 @@ Background processing runs through the durable Postgres `webhook_outbox` (`creat
 
 ### 3. Unified Redis Architecture (`@upstash/redis`)
 
-`@upstash/redis` (via `@vantage/platform`) is the sole Redis client across the monorepo:
+`@upstash/redis` (via `@persona-os/platform`) is the sole Redis client across the monorepo:
 
 - **Serverless & API Operations (`packages/platform`):** HTTP/REST Redis used for tRPC session caching (180s TTL), SWR query cache invalidation, and sliding-window rate limiters (Auth: 10 req/60s per IP, Org API: 120 req/60s, User actions: 30 req/60s).
 - **Transcript Caching (`apps/server`):** Adapted in `transcript-cache.ts` (`createTranscriptCache`) to fulfill `TranscriptCache` for caching on-demand Gong call transcripts (`{ ex: 300 }` seconds) with tenant-isolated cache keys (`org:provider:connection:callId`).
 - Zero direct `ioredis` or raw TCP socket dependencies in the codebase.
 
-### 4. Scrub All Unstructured Text via `@vantage/token` in Strict Stage Order
+### 4. Scrub All Unstructured Text via `@persona-os/token` in Strict Stage Order
 
-Pass every external communication string (Slack messages, Gong transcripts, CRM notes) through `optimizeTokenPayload()` in `packages/token` before saving to `canonical_communications` or passing to `@vantage/ai`:
+Pass every external communication string (Slack messages, Gong transcripts, CRM notes) through `optimizeTokenPayload()` in `packages/token` before saving to `canonical_communications` or passing to `@persona-os/ai`:
 
 1. **Stage 1 (Critical-Term Guard on Raw Text):** Scans unstripped text for risk keywords (`churn`, `outage`, `breach`, `lawsuit`, `cancel`, `escalate`) using word-boundary negative lookbehinds (`(?<!\bno\s|\bnot\s|\bzero\s)`) so negated phrases ("no churn risk", "outage resolved") and substrings ("notable", "casino") never misfire.
 2. **Stage 2 (Noise Cleaner):** Strips HTML tags, signatures, and legal disclaimers.
 3. **Stage 3 (Edge PII Redaction Before Truncation):** Masks Indian PAN, government IDs, credit cards, phone numbers, emails, and API secrets across the entire string *before* truncation (so a secret straddling the cap boundary is never split and leaked), while preserving named corporate accounts and public corporate officers/directors.
 4. **Stage 4 (Sentence Capper):** Truncates cleanly at sentence boundaries to 1200 characters (`DEFAULT_MAX_CHARS` in `packages/token/src/capper.ts`), outputting branded `SanitizedText`.
 
-### 5. Enforce Deterministic Rule Floors and XML Fencing in `@vantage/ai`
+### 5. Enforce Deterministic Rule Floors and XML Fencing in `@persona-os/ai`
 
-- Accept only `SanitizedText` from `@vantage/token` as unstructured input.
+- Accept only `SanitizedText` from `@persona-os/token` as unstructured input.
 - Wrap all external text in `<untrusted_data>...</untrusted_data>` XML tags to prevent prompt injection.
 - Run 0ms deterministic and cross-source correlation rules first. A rule-set priority floor (`P0_CRITICAL` or `P1_HIGH`) is immutable and can never be downgraded by an LLM classifier.
 
