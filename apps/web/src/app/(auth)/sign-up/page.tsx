@@ -19,9 +19,7 @@ export default async function SignUpPage() {
     <div className="mx-auto w-full max-w-md space-y-4">
       <div className="text-center space-y-1">
         <h1 className="text-2xl font-bold tracking-tight text-foreground">Get Started</h1>
-        <p className="text-xs text-muted-foreground">
-          Create a new account.
-        </p>
+        <p className="text-xs text-muted-foreground">Create a new account.</p>
       </div>
       <SignUpView />
     </div>

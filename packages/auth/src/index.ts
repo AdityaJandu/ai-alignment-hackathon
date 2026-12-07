@@ -1,8 +1,6 @@
 import { db } from "@persona-os/db";
-import {
-  invalidateCacheGroup,
-  isRedisConfigured,
-} from "@persona-os/platform";
+import * as schema from "@persona-os/db/schema";
+import { invalidateCacheGroup, isRedisConfigured } from "@persona-os/platform";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { bearer } from "better-auth/plugins";
@@ -37,6 +35,9 @@ function resolveAuthEnv(): ResolvedAuthEnv {
       throw new Error(
         "[auth] Missing required environment variable: BETTER_AUTH_SECRET must be set in production.",
       );
+    }
+    if (secret.length < 32) {
+      throw new Error("[auth] BETTER_AUTH_SECRET must be at least 32 characters in production.");
     }
     if (!configuredBaseURL) {
       const requiredVar = isNextRuntime ? "NEXT_PUBLIC_APP_URL" : "BETTER_AUTH_URL";
@@ -77,8 +78,8 @@ const DEV_ORIGINS = [
 // Parse comma-separated additional origins from environment configuration
 const envOrigins = process.env.TRUSTED_ORIGINS
   ? process.env.TRUSTED_ORIGINS.split(",")
-    .map((o: string) => o.trim())
-    .filter(Boolean)
+      .map((o: string) => o.trim())
+      .filter(Boolean)
   : [];
 
 /**
@@ -105,6 +106,8 @@ export function isTrustedRequestOrigin(origin: string): boolean {
 const baseAuth = betterAuth({
   database: drizzleAdapter(db, {
     provider: "pg",
+    schema,
+    transaction: true,
   }),
   secret: env.secret,
   baseURL: env.baseURL,

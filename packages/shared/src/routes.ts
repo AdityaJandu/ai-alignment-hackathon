@@ -26,9 +26,7 @@ export function resolveInitialRoute(data?: SessionGuardInput | null): AppRoute {
  * Guard for the auth group: credential screens (/sign-in, /sign-up).
  * Redirects authenticated users to home.
  */
-export function resolveAuthRouteGuard(
-  data?: SessionGuardInput | null,
-): AppRoute | null {
+export function resolveAuthRouteGuard(data?: SessionGuardInput | null): AppRoute | null {
   if (data?.user) return ROUTES.home;
   return null;
 }
@@ -37,9 +35,7 @@ export function resolveAuthRouteGuard(
  * Guard for authenticated application screens.
  * Redirects unauthenticated visitors to /sign-in.
  */
-export function resolveProtectedRouteGuard(
-  data?: SessionGuardInput | null,
-): AppRoute | null {
+export function resolveProtectedRouteGuard(data?: SessionGuardInput | null): AppRoute | null {
   if (!data?.user) return ROUTES.signIn;
   return null;
 }

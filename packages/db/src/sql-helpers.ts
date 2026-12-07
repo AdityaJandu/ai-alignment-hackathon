@@ -123,3 +123,19 @@ export const titleGinTrgmIndex = sql`"title" gin_trgm_ops`;
  * PostgreSQL pg_trgm expression for GIN index on publisher_name.
  */
 export const publisherGinTrgmIndex = sql`"publisher_name" gin_trgm_ops`;
+
+export const positiveVersion = (column: AnyPgColumn): SQL => sql`${column} > 0`;
+
+// Serialize owner writes even if onboarding has not created a parent row.
+export const lockUser = (userId: string): SQL =>
+  sql`SELECT pg_advisory_xact_lock(hashtextextended(${userId}, 0))`;
+
+export const verifyConnectionSql = (input: { id: string; digest: string; audience: string }) =>
+  sql<{ user_id: string; id: string; scopes: unknown }>`
+    SELECT user_id, id, scopes FROM public.verify_persona_connection(${input.id}, ${input.digest}, ${input.audience})`;
+
+export const eligibleMemoryIndex = (approvedAt: AnyPgColumn, supersededBy: AnyPgColumn): SQL =>
+  sql`${approvedAt} IS NOT NULL AND ${supersededBy} IS NULL`;
+
+export const preferExactTask = (column: AnyPgColumn, task: string): SQL =>
+  sql`CASE WHEN ${column} = ${task} THEN 0 ELSE 1 END`;

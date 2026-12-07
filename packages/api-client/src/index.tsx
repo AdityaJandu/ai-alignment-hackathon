@@ -13,7 +13,7 @@ import {
   useQueryClient,
   useSuspenseQuery,
 } from "@tanstack/react-query";
-import { createTRPCClient, httpBatchLink } from "@trpc/client";
+import { createTRPCClient, httpBatchLink, splitLink } from "@trpc/client";
 import { createTRPCOptionsProxy } from "@trpc/tanstack-react-query";
 import { type ReactNode, useState } from "react";
 import superjson from "superjson";
@@ -109,27 +109,35 @@ export function createApiClient(options?: CreateApiClientOptions) {
   const baseUrl = (options?.apiUrl ?? getApiBaseUrl()).replace(/\/+$/, "");
   const url = `${baseUrl}/trpc`;
 
+  const transport = {
+    url,
+    transformer: superjson,
+    ...(options?.fetch ? { fetch: options.fetch } : {}),
+    async headers() {
+      const customHeaders = options?.getHeaders ? await options.getHeaders() : {};
+      const cleanHeaders: Record<string, string> = {};
+      for (const [key, value] of Object.entries(customHeaders)) {
+        if (value !== undefined) cleanHeaders[key] = value;
+      }
+      return cleanHeaders;
+    },
+  };
   return createTRPCClient<AppRouter>({
     links: [
-      httpBatchLink({
-        url,
-        transformer: superjson,
-        // Omitted when absent: tRPC's option type takes FetchEsque, not an explicit undefined.
-        ...(options?.fetch ? { fetch: options.fetch } : {}),
-        async headers() {
-          const customHeaders = options?.getHeaders ? await options.getHeaders() : {};
-          const cleanHeaders: Record<string, string> = {};
-          for (const [k, v] of Object.entries(customHeaders)) {
-            if (v !== undefined) cleanHeaders[k] = v;
-          }
-          return cleanHeaders;
-        },
+      splitLink({
+        // A sibling error must never retain a one-time credential in its batch metadata.
+        condition: (operation) =>
+          operation.path === "integrations.issue" || operation.path === "integrations.rotate",
+        true: httpBatchLink({ ...transport, maxItems: 1 }),
+        false: httpBatchLink(transport),
       }),
     ],
   });
 }
 
 export const trpcClient = createApiClient({
+  ...(typeof window === "undefined" ? {} : { apiUrl: "" }),
+  getHeaders: () => ({ "x-persona-request": "1" }),
   fetch(url, opts) {
     return fetch(url, {
       ...opts,

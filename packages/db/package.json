@@ -16,7 +16,7 @@
     "test:rls": "vitest run && vitest run --config vitest.live.config.ts",
     "db:generate": "drizzle-kit generate",
     "db:studio": "drizzle-kit studio",
-    "migrate": "tsx src/migrate.ts"
+    "migrate": "node --import tsx src/migrate.ts"
   },
   "devDependencies": {
     "@types/ws": "^8.18.2",
@@ -27,6 +27,8 @@
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.0",
+    "@persona-os/core": "workspace:*",
+    "@persona-os/shared": "workspace:*",
     "dotenv": "^18.0.8",
     "drizzle-orm": "^0.45.4",
     "nanoid": "^6.0.2",

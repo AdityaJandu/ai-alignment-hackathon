@@ -128,3 +128,38 @@ The evaluation runner injects the compiled envelope at a controlled point in the
 - **Refresh.** Include persona, policy and schema versions and an expiry, initially five minutes. Each P0 retrieval reads fresh state. Approved edits are visible on the next authorized retrieval. A host's existing conversation may still contain an earlier envelope. For unobservable lifecycle events rely on the static retrieval rule or user action. Revalidate project scope on every relevant call.
 - **Fallback.** If the host has no registered feature, the server is unreachable, the token was revoked, or the client cannot parse the schema, report a bounded unavailable or offline state and avoid presenting expired data as freshly loaded. Separate tool availability, successful retrieval, pre-inference observation and response adherence in evidence.
 - **Mandatory experiment.** Pin the Zed and Claude Code builds and record protocol era, applicable transport/Auth features, discovery, call and error behavior. Verify fresh sessions, editor restart, same/different device or host, revoke, current-vs-stale version, resume, compaction and model switch as applicable. Run native Zed and at least one ACP path with synthetic data. If native Zed remote transport fails, try the scoped stdio bridge before moving the demo off Zed.
+
+## Local setup and observed compatibility
+
+Use the dashboard's Connections tab to issue a separate 24-hour credential for each host. Install the [local retrieval and disagreement rule](../apps/server/integrations/AGENT_RULES.md) in a personal instructions file. Remove the local server configuration and revoke its credential when finished. Revocation is checked on each new request.
+
+For Zed, add a remote MCP server with `context_servers.persona-os.url` and `context_servers.persona-os.headers.Authorization` in personal settings. The following values are placeholders.
+
+```json
+{
+  "context_servers": {
+    "persona-os": {
+      "url": "https://persona.example/mcp",
+      "headers": { "Authorization": "Bearer <PERSONAL_CREDENTIAL>" }
+    }
+  }
+}
+```
+
+For Claude Code, use a user-scoped Streamable HTTP connection and keep its Authorization header in the local host configuration. `claude mcp list` shows connection status. `claude mcp remove persona-os --scope user` removes the installation. The local hook command is opt-in. Set `PERSONA_MCP_URL` and `PERSONA_MCP_TOKEN` in the local launching environment, then configure `SessionStart` to execute the command below. Supported `PostModelSwitch` hooks can invoke it with `PostModelSwitch` instead. Set the command timeout to at least 4 seconds. Remove the corresponding hook entries to uninstall.
+
+```sh
+pnpm --dir /absolute/path/to/persona-os --filter @persona-os/server --silent persona:hook SessionStart
+```
+
+The hook sends a structured coding category only. It checks the returned schema and expiry and emits empty hook output when the request fails or the credential is unavailable.
+
+The official SDK reached modern discovery and tool calls over real loopback HTTP at revision 2026-07-28, with explicit version negotiation enabled in the v2 client. A legacy fixture initialized, listed, and called at 2025-11-25 on the same Fastify endpoint. The Node adapter owns the raw reply after Fastify validates ingress, parses the body, and copies response headers. Claude Code 2.1.337 reported the synthetic loopback connection as connected. The local `SessionStart` helper retrieved Version 1 in a separate invocation. Those checks establish transport and hook output. Fresh model-driven calls, resume, compaction, model switches, and ACP forwarding still require a configured inference session.
+
+## OAuth compatibility spike
+
+A disposable project pinned Better Auth, Core, MCP, CIMD, and OAuth Provider to 1.7.29 with Better Call 1.4.5. Leaving OAuth Provider unpinned selected 1.7.30 and produced a peer conflict with the fixed Better Auth 1.7.29 version.
+
+The inert [spike fixture](../apps/server/integrations/oauth-spike.mjs) verified browser sign-up and sign-out, protected resource metadata at `/.well-known/oauth-protected-resource/mcp`, a CIMD-backed S256 authorization code, state round-trip, rejection of an unregistered redirect and wrong verifier, and audience and scope enforcement. A fixture-only exact metadata URL allowlist supplied validated synthetic metadata. Public deployment needs a real bounded transport that pins a permitted public address and refuses redirects.
+
+The schema adds `jwks`, `oauthClient`, `oauthResource`, `oauthClientResource`, `oauthRefreshToken`, `oauthAccessToken`, `oauthConsent` and `oauthClientAssertion`. Generate and verify the Drizzle migration against the upgraded package set, then add login and consent pages and publish the well-known endpoints through the deployment proxy. The tested signed access token stayed accepted after the revoke endpoint returned `unsupported_token_type`. Choose revocable access credentials or explicitly bounded JWT lifetimes before a public release. The repository continues using the pre-issued demo credential.

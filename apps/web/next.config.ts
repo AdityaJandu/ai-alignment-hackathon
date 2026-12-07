@@ -1,5 +1,11 @@
+import { existsSync } from "node:fs";
+import { resolve } from "node:path";
 import type { NextConfig } from "next";
 import { PHASE_PRODUCTION_BUILD } from "next/constants";
+
+// Next loads app-local env first. Fill in shared values for the server-side auth routes.
+const workspaceEnv = resolve(__dirname, "../../.env");
+if (existsSync(workspaceEnv)) process.loadEnvFile(workspaceEnv);
 
 /**
  * Next.js configuration for the Persona OS Web Dashboard.

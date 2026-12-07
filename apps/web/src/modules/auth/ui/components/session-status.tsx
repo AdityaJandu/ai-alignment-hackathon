@@ -46,11 +46,7 @@ export function SessionStatus() {
             size="sm"
             className="bg-muted/60 p-3 font-mono text-xs text-muted-foreground overflow-x-auto ring-0"
           >
-            {JSON.stringify(
-              { user: data.user.id },
-              null,
-              2,
-            )}
+            {JSON.stringify({ user: data.user.id }, null, 2)}
           </Card>
         )}
       </CardContent>

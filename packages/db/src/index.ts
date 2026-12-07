@@ -40,3 +40,8 @@ export async function withTenantRls<T>(
 ): Promise<T> {
   return dbInstance ? withTenant(dbInstance, ctx, fn) : withTenant(ctx, fn);
 }
+
+export { createMemoryStore, memoryTransaction } from "./memory/store";
+export { createConnectionStore } from "./persona/connections";
+export { createEvaluationStore } from "./persona/evaluation";
+export { createPersonaStore, personaTransaction } from "./persona/store";

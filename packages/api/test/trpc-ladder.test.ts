@@ -1,22 +1,8 @@
 import { TRPCError } from "@trpc/server";
 import { describe, expect, it } from "vitest";
-import {
-  appRouter,
-  createCallerFactory,
-  createTRPCRouter,
-  protectedProcedure,
-  publicProcedure,
-  rateLimitedProcedure,
-} from "../src";
+import { appRouter, createCallerFactory } from "../src";
 
 const createCaller = createCallerFactory(appRouter);
-const procedureTestRouter = createTRPCRouter({
-  testPublic: publicProcedure.query(() => ({ ok: true })),
-  testProtected: protectedProcedure.query(({ ctx }) => ({ ok: true, userId: ctx.user.id })),
-  testRateLimited: rateLimitedProcedure.mutation(() => ({ ok: true })),
-});
-const createProcedureCaller = createCallerFactory(procedureTestRouter);
-
 describe("tRPC Procedures & Security", () => {
   it("allows unauthenticated calls to publicProcedure", async () => {
     const caller = createCaller({
@@ -71,7 +57,7 @@ describe("tRPC Procedures & Security", () => {
     expect(me.user.id).toBe("usr_123");
   });
 
-  it("masks internal 500 errors in production while preserving domain message in development", () => {
+  it("masks internal error details in production and development", () => {
     const originalEnv = process.env.NODE_ENV;
     const formatter = appRouter._def._config.errorFormatter;
     const internalShape = {
@@ -114,7 +100,7 @@ describe("tRPC Procedures & Security", () => {
       expect(domainInProd.message).toBe("Resource not found");
 
       process.env.NODE_ENV = "development";
-      const unmasked = formatter({
+      const development = formatter({
         error: new TRPCError({
           code: "INTERNAL_SERVER_ERROR",
           message: internalShape.message,
@@ -125,7 +111,8 @@ describe("tRPC Procedures & Security", () => {
         ctx: undefined,
         shape: internalShape,
       });
-      expect(unmasked.message).toBe(internalShape.message);
+      expect(development.message).toBe("Internal server error");
+      expect(development.data).not.toHaveProperty("stack");
     } finally {
       process.env.NODE_ENV = originalEnv;
     }

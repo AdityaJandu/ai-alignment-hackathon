@@ -6,14 +6,19 @@ import {
   type CreateTRPCContextOptions,
   createTRPCContext,
   fastifyTRPCPlugin,
+  type PersonaServices,
 } from "@persona-os/api";
 import { auth, isTrustedRequestOrigin, toHeaders } from "@persona-os/auth";
 import { authRateLimit } from "@persona-os/platform";
 import Fastify, { type FastifyInstance } from "fastify";
+import { mountMcp } from "./mcp/transport";
+import { createServices, resolveMcpResource } from "./persona/services";
 
 /** Options configuring Fastify server logging and diagnostics. */
 export interface BuildServerOptions {
   logger?: boolean | { level?: string };
+  mcpResource?: string | null;
+  services?: PersonaServices;
   /**
    * Honor X-Forwarded-* headers when running behind a reverse proxy or load balancer, so
    * per-IP rate limits see real client addresses instead of the proxy's. Defaults to the
@@ -55,8 +60,7 @@ export interface TRPCErrorLogInput {
 }
 
 /**
- * Logs a tRPC failure with request context, emitting the original error server-side
- * while the client keeps receiving only the sanitized message.
+ * Logs tRPC request metadata without storing input or adapter error parameters.
  */
 export function logTRPCError(log: StructuredLogger, opts: TRPCErrorLogInput): void {
   const payload = {
@@ -65,7 +69,6 @@ export function logTRPCError(log: StructuredLogger, opts: TRPCErrorLogInput): vo
     type: opts.type,
     userId: opts.ctx?.userId,
     code: opts.error.code ?? "INTERNAL_SERVER_ERROR",
-    err: opts.error.cause ?? opts.error,
   };
 
   if (CLIENT_ERROR_CODES.has(payload.code)) {
@@ -80,11 +83,13 @@ export function logTRPCError(log: StructuredLogger, opts: TRPCErrorLogInput): vo
  */
 export async function buildServer(opts?: BuildServerOptions): Promise<FastifyInstance> {
   const trustProxy = opts?.trustProxy ?? process.env.TRUST_PROXY === "true";
+  const resource = resolveMcpResource(opts?.mcpResource);
+  const services = opts?.services ?? createServices(resource);
   const server = Fastify({
     logger: opts?.logger ?? { level: process.env.LOG_LEVEL ?? "info" },
     genReqId: () => randomUUID(),
     trustProxy,
-    maxParamLength: 5000,
+    routerOptions: { maxParamLength: 5000 },
   });
 
   await server.register(helmet);
@@ -147,13 +152,14 @@ export async function buildServer(opts?: BuildServerOptions): Promise<FastifyIns
     prefix: "/trpc",
     trpcOptions: {
       router: appRouter,
-      createContext: (opts: CreateTRPCContextOptions) => createTRPCContext(opts),
+      createContext: (opts: CreateTRPCContextOptions) => createTRPCContext({ ...opts, services }),
       onError: (opts: TRPCErrorLogInput) => logTRPCError(server.log, opts),
     },
   });
 
   server.addHook("onSend", async (req, reply) => {
     reply.header("x-trace-id", req.id);
+    if (req.url.startsWith("/trpc/")) reply.header("cache-control", "private, no-store");
   });
 
   server.get("/health", async (req) => ({
@@ -161,6 +167,14 @@ export async function buildServer(opts?: BuildServerOptions): Promise<FastifyIns
     traceId: req.id,
     timestamp: new Date().toISOString(),
   }));
+
+  if (resource) {
+    const origins =
+      process.env.MCP_ALLOWED_ORIGINS?.split(",")
+        .map((value) => value.trim())
+        .filter(Boolean) ?? [];
+    mountMcp(server, resource, services, origins);
+  }
 
   return server;
 }

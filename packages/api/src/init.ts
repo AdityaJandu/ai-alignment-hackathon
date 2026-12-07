@@ -7,13 +7,9 @@ const t = initTRPC.context<TRPCContext>().create({
   transformer: superjson,
   errorFormatter({ shape }) {
     const isInternal = shape.data.httpStatus >= 500;
-    return {
-      ...shape,
-      message:
-        isInternal && process.env.NODE_ENV === "production"
-          ? "Internal server error"
-          : shape.message,
-    };
+    if (!isInternal) return shape;
+    const { stack: _stack, ...data } = shape.data;
+    return { ...shape, data, message: "Internal server error" };
   },
 });
 

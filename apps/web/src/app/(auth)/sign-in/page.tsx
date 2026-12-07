@@ -19,9 +19,7 @@ export default async function SignInPage() {
     <div className="mx-auto w-full max-w-md space-y-4">
       <div className="text-center space-y-1">
         <h1 className="text-2xl font-bold tracking-tight text-foreground">Welcome Back</h1>
-        <p className="text-xs text-muted-foreground">
-          Sign in to your account.
-        </p>
+        <p className="text-xs text-muted-foreground">Sign in to your account.</p>
       </div>
       <SignInView />
     </div>

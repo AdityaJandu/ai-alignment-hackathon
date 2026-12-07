@@ -1,5 +1,7 @@
 import { getSession, toHeaders as normalizeHeaders, type SessionWithUser } from "@persona-os/auth";
 
+import type { PersonaServices } from "./browser";
+
 export type { SessionWithUser };
 
 /**
@@ -29,6 +31,7 @@ export interface CreateTRPCContextOptions {
   ip?: string | undefined;
   auth?: SessionWithUser | null | undefined;
   abortSignal?: AbortSignal | undefined;
+  services?: PersonaServices | undefined;
 }
 
 /**
@@ -45,6 +48,7 @@ export interface TRPCContext {
   auth: SessionWithUser | null;
   /** Abort signal triggered when client disconnects or request closes before response completion. */
   abortSignal?: AbortSignal | undefined;
+  services?: PersonaServices | undefined;
 }
 
 /**
@@ -109,5 +113,6 @@ export async function createTRPCContext(opts: CreateTRPCContextOptions): Promise
     ip,
     auth: session,
     abortSignal,
+    ...(opts.services ? { services: opts.services } : {}),
   };
 }

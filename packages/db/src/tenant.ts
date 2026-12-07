@@ -1,6 +1,12 @@
 import type { Database } from "./client";
 import { getDb } from "./client";
-import { setTenantRole, setTenantSession, setUserSession, type TenantContext } from "./sql-helpers";
+import {
+  lockUser,
+  setTenantRole,
+  setTenantSession,
+  setUserSession,
+  type TenantContext,
+} from "./sql-helpers";
 
 export type Tx = Parameters<Parameters<Database["transaction"]>[0]>[0];
 
@@ -61,10 +67,25 @@ export async function withUser<T>(
   dbInstance: Database,
   ctx: UserContext,
   work: TenantWork<T>,
+  config?: Parameters<Database["transaction"]>[1],
 ): Promise<T> {
   return dbInstance.transaction(async (tx) => {
     await tx.execute(setUserSession(ctx));
     await tx.execute(setTenantRole());
     return work(tx);
+  }, config);
+}
+
+export function withUserWrite<T>(dbInstance: Database, userId: string, work: TenantWork<T>) {
+  return withUser(dbInstance, { userId }, async (tx) => {
+    await tx.execute(lockUser(userId));
+    return work(tx);
+  });
+}
+
+export function withUserSnapshot<T>(dbInstance: Database, ctx: UserContext, work: TenantWork<T>) {
+  return withUser(dbInstance, ctx, work, {
+    isolationLevel: "repeatable read",
+    accessMode: "read only",
   });
 }

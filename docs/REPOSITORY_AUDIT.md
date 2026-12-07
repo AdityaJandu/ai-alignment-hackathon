@@ -45,3 +45,9 @@ The checked-out schema entrypoint is exactly `export {};`. The Git tree has no c
 4. Add the dashboard features and small harness configurations. Verify Zed, the second host, and SDK transport compatibility on installed client builds. No MCP, persona, memory, feedback, proprietary policy or evaluation behavior is implemented in this checkout.
 
 See [architecture](ARCHITECTURE.md) for proposed boundaries and [the task tracker](../TASKS.md) for completion gates.
+
+## Implementation baseline
+
+The initial branch started at `7c5114e` on Node 24.22.0 and pnpm 12.6.0. Frozen installation succeeded, the existing test and typecheck tasks passed, and the production build completed with Better Auth schema warnings. Biome 2.5.15 reported 167 errors and 36 warnings. The missing Drizzle migration journal failed the metadata check. The core suite accepted zero tests, and the Neon job referred to the absent correlation suite.
+
+CI now starts isolated PostgreSQL with separate migration and runtime roles. It requires the migration chain, live RLS and app integration suites. The obsolete correlation command is gone. The existing generated-UI lint exception follows the actual shadcn source path. Application code passes the workspace lint gate. The production build also runs an in-process Fastify smoke check and scans client assets for server-only policy and credential symbols.

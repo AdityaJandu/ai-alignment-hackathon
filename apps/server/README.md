@@ -1,17 +1,14 @@
-# Server integration wiring
+# Persona OS server
 
-Set `NANGO_SECRET_KEY` and `NANGO_WEBHOOK_SIGNING_KEY` together. With neither set, the server keeps auth and other APIs available; Nango-dependent procedures return `SERVICE_UNAVAILABLE` and the Nango webhook route is not mounted. Setting only one disables integrations the same way — integrations are enabled only when both credentials exist, so a partial configuration can never crash startup. The integration list still calls its read-only core use case.
+Fastify serves `/api/auth/*`, `/trpc/*`, `/health`, and the optional `/mcp` demo endpoint. The composition root wires shared use cases to PostgreSQL, with an independent user-scoped transaction for each write.
 
-Set `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` to enable the Gong transcript cache. The composition root adapts the unified `@persona-os/platform` Redis client to the integrations package's `TranscriptCache` contract: `get(key): Promise<unknown>` and `set(key, value, { EX: number }): Promise<unknown>`. The existing Gong action chooses tenant-scoped keys and `EX: 300`; the adapter passes that TTL to Redis unchanged (`{ ex: 300 }`). Without Redis configuration, no cache is injected.
+## Local development
 
-The authenticated integration procedures are `list`, `createSession`, `confirmConnection`, `disconnect`, `syncNow`, and `fetchGongTranscript` (`getGongTranscript` remains an alias). `signals.feed` and `briefings.summary` also preserve the existing `signals.list` and `briefings.today` names. Organization and user IDs come only from the authenticated context. All provider inputs use the shared five-provider enum. Core use cases own authorization, connection verification, persistence, and sync behavior.
+1. Use Node 24 and the pnpm version pinned in the workspace. Run `pnpm install --frozen-lockfile`.
+2. Create a Neon PostgreSQL database (or branch) and copy [the environment template](../../.env.example) to `.env`. Set `DATABASE_URL`, `DIRECT_DATABASE_URL`, and a common high-entropy `BETTER_AUTH_SECRET`. For hardened separate-login setups, optionally run [role provisioning](../../packages/db/scripts/provision-roles.sql) first and set a password for `persona_runtime` outside source control.
+3. Run `pnpm db:migrate`, then `pnpm dev`. Open the web app on port 3000. Browser tRPC requests use Next's same-origin rewrite to Fastify. Change `INTERNAL_API_URL` at build time when the API runs elsewhere.
+4. Enable `MCP_DEMO_ENABLED` only for the scoped-credential demo. Set `MCP_PUBLIC_URL` to the exact public host and `/mcp` path. Preserve the Host header at the proxy and use HTTPS for remote deployments. [MCP setup](../../docs/MCP_INTEGRATION.md)
 
-`POST /webhooks/nango` passes the exact raw request string and headers to the integrations package's HMAC verifier before parsing JSON. Rejected signatures/payloads return `401`; accepted webhooks return `202` with a trace ID before processing starts. `POST /webhooks/:provider` is a compatibility alias using the identical Nango verifier and handler, not an unsigned direct-provider endpoint. The provider URL never determines the organization or connection; only verified webhook data reaches the core use case. Nango forwards marked `unverified` are rejected by the verifier. Configure provider delivery through Nango.
+Use the pooled PostgreSQL connection for runtime and the direct connection for migrations. The runtime login handles Better Auth and assumes the restricted `app_user` role for owned tables. Migration ownership remains separate. An isolated non-login role owns the single credential verifier function.
 
-Accepted webhooks are enqueued into `webhook_outbox` before acknowledging `202`, claimed fairly via `FOR UPDATE SKIP LOCKED` with bounded exponential backoff, and processed through the crash-safe 3-phase triage pipeline (`Tx 1` baseline → lock-free AI enrichment via `src/ai-adapter.ts` → `Tx 2` finalize).
-
-The parent `handleNangoWebhook` use case verifies auth-event tenant tags against Nango, not trusting webhook tags alone. Sync events contain no tenant ID; resolving their tenant requires a verified Nango connection lookup owned by the integrations/core packages, not inference in this transport.
-
-## Market Hub Worker
-
-`startMarketMicroBatchWorker` runs an unref'd 60-second micro-batch ticker (disabled in test environments) that composes `@persona-os/market` adapters — and, when `AI_GATEWAY_API_KEY` is configured, the `@persona-os/ai` analyzer — via `createMarketDependencies`; without the key every event classifies deterministically and stays visible in both feeds. Each tick claims up to 3 due entities via `claimDueMarketEntitiesSql`, executes `syncMarketHubSlice` with loss-aware cursors (scheduled durable 24h reconciliation and per-filing accession safety), and updates `sourceHealth` telemetry across SEC EDGAR and GDELT feeds.
+Run `pnpm test`, `pnpm typecheck`, `pnpm lint` and `pnpm build`. Use a disposable PostgreSQL database for `pnpm test:rls` and `pnpm --filter @persona-os/server exec vitest run --config vitest.live.config.ts`.

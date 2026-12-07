@@ -93,6 +93,7 @@ describe("tRPC Routers Unit Tests", () => {
       const res = await caller.auth.viewer();
       expect(res.user?.id).toBe("usr_123");
       expect(res.session?.id).toBe("ses_123");
+      expect(res.session).not.toHaveProperty("token");
     });
 
     it("viewer query returns null user and session when unauthenticated", async () => {

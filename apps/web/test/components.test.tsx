@@ -9,10 +9,10 @@ vi.mock("next/navigation", () => ({
   usePathname: () => navMock.pathname,
 }));
 
-import { InputGroup, InputGroupAddon, InputGroupInput } from "../src/components/ui/input-group";
-import { Spinner } from "../src/components/ui/spinner";
 import { ErrorState } from "../src/components/error-state";
 import { QueryErrorBoundary } from "../src/components/query-error-boundary";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "../src/components/ui/input-group";
+import { Spinner } from "../src/components/ui/spinner";
 import { liveQueryOptions } from "../src/lib/live-query";
 
 describe("ErrorState component", () => {
